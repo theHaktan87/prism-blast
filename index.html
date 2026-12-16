@@ -2528,11 +2528,12 @@
       }
 
       function drawDetailedBlock(ctx, x, y, size, color, radius = 6, gloss = false, cellObj = null) {
-        ctx.save();
-        if (gloss) { ctx.shadowColor = 'rgba(0,0,0,0.38)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2.5; }
+        if (gloss) {
+          ctx.fillStyle = 'rgba(0,0,0,0.32)';
+          ctx.beginPath(); ctx.roundRect(x + 1, y + 2.5, size, size, radius); ctx.fill();
+        }
         ctx.fillStyle = color;
         ctx.beginPath(); ctx.roundRect(x, y, size, size, radius); ctx.fill();
-        ctx.restore();
 
         if (gloss) {
           const grad = ctx.createLinearGradient(x, y, x, y + size);
@@ -2765,7 +2766,7 @@
             }
             if (previewClearRows.has(r) || previewClearCols.has(c)) {
               pCtx.save();
-              pCtx.shadowColor = '#fde047'; pCtx.shadowBlur = 10;
+              if (gfxQuality === 'high') { pCtx.shadowColor = '#fde047'; pCtx.shadowBlur = 6; }
               pCtx.strokeStyle = '#fef08a'; pCtx.lineWidth = 2.6; pCtx.fillStyle = 'rgba(250, 204, 21, 0.34)';
               pCtx.beginPath(); pCtx.roundRect(x, y, lay.cell, lay.cell, 5); pCtx.fill(); pCtx.stroke();
               pCtx.restore();
@@ -3486,7 +3487,7 @@
       });
 
       function resizeCanvases() {
-        const scale = gfxQuality === 'high' ? Math.min(2, window.devicePixelRatio || 1) : gfxQuality === 'med' ? 1.25 : 1;
+        const scale = gfxQuality === 'high' ? Math.min(1.5, window.devicePixelRatio || 1) : gfxQuality === 'med' ? 1.15 : 1;
         const pRect = puzzleCanvas.getBoundingClientRect();
         if (pRect.width > 0 && pRect.height > 0) {
           puzzleCanvas.width = Math.floor(pRect.width * scale);
