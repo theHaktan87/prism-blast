@@ -1,0 +1,3560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Prism Blast Pro — Modern Bulmaca & Tema Stüdyosu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg-grad: linear-gradient(160deg, #090d16 0%, #1e1b4b 100%);
+      --frame-bg: rgba(10, 15, 30, 0.92);
+      --frame-border: #38bdf8;
+      --hud-bg: rgba(10, 14, 24, 0.62);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --card-bg: rgba(30, 41, 59, 0.78);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --accent-text: #0f172a;
+      --btn-grad: linear-gradient(135deg, #2563eb, #38bdf8);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-grad);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    #app-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    #game-frame {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      max-height: 920px;
+      background: var(--frame-bg);
+      border-radius: 28px;
+      border: 2.5px solid var(--frame-border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    canvas#bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: relative;
+      padding: 10px 12px 8px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--hud-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--card-border);
+      z-index: 10;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-group { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .icon-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.shop-btn { background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; color: #fff; }
+    .icon-btn.ad-btn { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      padding: 5px 6px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .stat-label { font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--text-sub); letter-spacing: 0.5px; }
+    .stat-val { font-family: 'Fredoka', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--text-main); }
+
+    #fever-pill {
+      display: none;
+      align-self: center;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.7);
+      animation: feverPulse 0.6s infinite alternate;
+    }
+    @keyframes feverPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+    .level-bar-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 9px;
+      border-radius: 11px;
+    }
+    .level-badge {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 2px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .level-prog-outer { flex: 1; height: 9px; background: rgba(0, 0, 0, 0.25); border-radius: 999px; overflow: hidden; }
+    .level-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #4ade80); transition: width 0.2s ease; }
+    .level-goal-txt { font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--text-main); }
+
+    /* Views */
+    .views-wrap { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; z-index: 2; }
+
+    /* MODERN SPLASH / BAŞLANGIÇ EKRANI */
+    #splash-view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 12;
+      text-align: center;
+    }
+
+    .splash-bg-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(46px, 11vw, 66px);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: 2px;
+      color: var(--text-main);
+      text-shadow: 0 6px 28px var(--accent);
+      animation: titleFloat 3.2s ease-in-out infinite;
+      margin-bottom: 10px;
+    }
+    .splash-bg-title span {
+      display: block;
+      font-size: 0.38em;
+      letter-spacing: 5px;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+
+    .splash-theme-chip {
+      background: var(--card-bg);
+      border: 1px solid var(--frame-border);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 34px;
+      backdrop-filter: blur(10px);
+    }
+
+    .splash-play-btn {
+      width: 100%;
+      max-width: 260px;
+      background: var(--btn-grad);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 32px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 24px var(--accent);
+      animation: btnPulse 2s ease-in-out infinite;
+    }
+    @keyframes btnPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .splash-sub-btn {
+      margin-top: 14px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    /* HOME HUB SCREEN */
+    #home-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .home-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      border: 2px solid var(--frame-border);
+      border-radius: 26px;
+      padding: 22px 18px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .home-logo { font-family: 'Fredoka', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.05; color: var(--text-main); }
+    .home-logo span { display: block; font-size: 12px; color: var(--accent); letter-spacing: 2px; margin-top: 4px; }
+    .home-sub { font-size: 12.5px; color: var(--text-sub); margin: 10px 0 16px; line-height: 1.45; }
+
+    .home-btns { display: flex; flex-direction: column; gap: 10px; }
+    .mode-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+    #home-view { overflow-y: auto; }
+    .mode-btn { transition: transform 0.14s ease, box-shadow 0.14s ease; }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.adventure { background: var(--btn-grad); }
+    .mode-btn.endless { background: linear-gradient(135deg, #059669, #10b981); }
+    .mode-btn span.sub-tag { font-family: 'Inter', sans-serif; font-size: 11px; background: rgba(0,0,0,0.28); padding: 3px 9px; border-radius: 999px; }
+    .mode-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mini-mode-btn {
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 10px 6px;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.24);
+      transition: transform 0.14s ease;
+    }
+    .mini-mode-btn:active { transform: scale(0.96); }
+    .mini-mode-btn.blitz { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .mini-mode-btn.daily { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .mini-mode-btn.bomb { background: linear-gradient(135deg, #ef4444, #991b1b); }
+    .mini-mode-btn span.mini-tag { font-family: 'Inter', sans-serif; font-size: 10px; background: rgba(0,0,0,0.3); padding: 2px 7px; border-radius: 999px; }
+
+    .home-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 2px; }
+    .sec-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sec-btn.themes { background: linear-gradient(135deg, #db2777, #9333ea); border: none; color: #fff; }
+    .sec-btn.ad { background: linear-gradient(135deg, #d97706, #f59e0b); border: none; color: #fff; }
+
+    /* Puzzle View */
+    #puzzle-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 10px;
+    }
+    canvas#puzzleCanvas { width: 100%; flex: 1; min-height: 0; display: block; cursor: grab; }
+    canvas#puzzleCanvas:active { cursor: grabbing; }
+
+    .puzzle-footer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 6px;
+    }
+    .power-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--card-border);
+      border-radius: 13px;
+      padding: 7px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+      backdrop-filter: blur(8px);
+    }
+    .power-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .power-btn.bomb { border-color: #ef4444; }
+    .power-btn.laser { border-color: #38bdf8; }
+    .power-btn.reroll { border-color: #f59e0b; }
+
+    /* Levels & Themes Views */
+    #levels-view, #themes-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      background: var(--frame-bg);
+      backdrop-filter: blur(14px);
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; }
+    .panel-header h3 { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 19px; color: var(--accent); }
+
+    .region-tabs, .themes-filter { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+    .region-tab {
+      flex: 0 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .region-tab.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+    .levels-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      align-content: start;
+    }
+    .lvl-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 13px;
+      padding: 7px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lvl-card.current { border-color: var(--accent); }
+    .lvl-card.done { border-color: #4ade80; }
+    .lvl-card.locked { opacity: 0.42; cursor: not-allowed; }
+    .lvl-num { font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .lvl-goal { font-size: 9.5px; color: var(--text-sub); font-weight: 700; }
+
+    .themes-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .theme-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .theme-card.active { border-color: #4ade80; }
+    .theme-left { display: flex; align-items: center; gap: 10px; }
+    .theme-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 2px solid rgba(255,255,255,0.35);
+      flex-shrink: 0;
+    }
+    .theme-name { font-family: 'Fredoka', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .theme-cat { font-size: 10.5px; color: var(--accent); font-weight: 700; }
+    .theme-desc { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+    .theme-actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+    .t-action-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      color: #fff;
+    }
+    .t-action-btn.buy { background: #0284c7; }
+    .t-action-btn.buy:disabled { opacity: 0.45; cursor: not-allowed; }
+    .t-action-btn.ad { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .t-action-btn.equip { background: #16a34a; }
+
+    #callout-toast {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #fde047;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.75);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.25s;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    #callout-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+
+    /* Modals */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 350px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal-card h2 { margin: 0 0 8px; font-family: 'Fredoka', sans-serif; font-size: 24px; color: #fde047; }
+    .modal-scores { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; margin: 14px 0; display: flex; justify-content: space-around; }
+    .modal-scores div span { display: block; font-size: 10.5px; color: #94a3b8; }
+    .modal-scores div strong { font-family: 'Fredoka', sans-serif; font-size: 22px; color: #fff; }
+    .modal-btns { display: flex; flex-direction: column; gap: 8px; }
+    .primary-cta { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; border-radius: 12px; padding: 12px; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .secondary-cta { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; border: none; border-radius: 12px; padding: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .ad-badge { display: inline-block; background: #f59e0b; color: #000; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-bottom: 8px; }
+
+    .streak-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+    .streak-day { background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 7px 4px; font-size: 11px; }
+    .streak-day.claimed { border-color: #4ade80; background: rgba(74, 222, 128, 0.2); }
+    .streak-day.today { border-color: #facc15; background: rgba(250, 204, 21, 0.2); }
+
+    #admob-banner {
+      height: 50px;
+      width: 100%;
+      background: rgba(9, 13, 22, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+    .banner-tag { background: #f59e0b; color: #000; font-weight: 800; font-size: 9px; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="game-frame">
+      <canvas id="bgCanvas"></canvas>
+
+      <!-- Top HUD (hidden on Splash Screen) -->
+      <div class="top-hud" id="top-hud">
+        <div class="hud-actions">
+          <div class="brand-pill" id="btn-home" title="Ana Ekran">🏠 Prism Blast</div>
+          <div class="btn-group">
+            <button class="icon-btn" id="btn-pause" title="Duraklat" style="display:none;">⏸</button>
+            <button class="icon-btn" id="btn-settings" title="Ayarlar">⚙️</button>
+            <button class="icon-btn" id="btn-profile" title="Profil & Lig">🏆</button>
+            <button class="icon-btn ad-btn" id="btn-free-ad" title="Reklam İzle +60 Altın">📺 +60🪙</button>
+            <button class="icon-btn shop-btn" id="btn-themes">🛒 Mağaza</button>
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-card"><div class="stat-label">Rekor</div><div class="stat-val" id="high-score-val">0</div></div>
+          <div class="stat-card"><div class="stat-label">Skor</div><div class="stat-val" id="score-val">0</div></div>
+          <div class="stat-card"><div class="stat-label">Altın</div><div class="stat-val" id="coins-val">🪙 120</div></div>
+        </div>
+
+        <div id="fever-pill">🔥 FEVER MODU 2x (5 Hamle)</div>
+        <div class="level-bar-wrap" id="level-bar-wrap">
+          <span class="level-badge" id="level-badge">Bölüm 1 · 8x8</span>
+          <div class="level-prog-outer"><div class="level-prog-fill" id="level-prog-fill"></div></div>
+          <span class="level-goal-txt" id="level-goal-txt">0 / 220</span>
+        </div>
+      </div>
+
+      <div class="views-wrap">
+        <!-- SPLASH / BAŞLANGIÇ EKRANI -->
+        <div id="splash-view">
+          <div class="splash-bg-title" id="splash-title">
+            PRISM BLAST
+            <span>PRO EDITION</span>
+          </div>
+          <div class="splash-theme-chip" id="splash-theme-chip">⚡ Aktif Tema: Cyber Tokyo Neon</div>
+          <button class="splash-play-btn" id="btn-splash-play">▶ OYNA</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button class="splash-sub-btn" id="btn-splash-home">🏠 Ana Menü</button>
+            <button class="splash-sub-btn" id="btn-splash-themes">🛒 Mağaza &amp; Temalar</button>
+          </div>
+        </div>
+
+        <!-- HOME HUB SCREEN -->
+        <div id="home-view">
+          <div class="home-card">
+            <div class="home-logo">
+              PRISM BLAST
+              <span>6x6 · 8x8 · 10x10 PRO BULMACA</span>
+            </div>
+            <p class="home-sub">
+              Modunu seç, temana özel tahta kabartmalarıyla 500 bölümü fethet ve liginde zirveye çık!
+            </p>
+            <div class="home-btns">
+              <button class="mode-btn adventure" id="btn-play-adventure">
+                <span>🗺️ BÖLÜM MODU</span>
+                <span class="sub-tag" id="home-lvl-tag">Bölüm 1 / 500</span>
+              </button>
+              <button class="mode-btn endless" id="btn-play-endless">
+                <span>♾️ SONSUZ MOD</span>
+                <span class="sub-tag" id="home-best-tag">Rekor: 0</span>
+              </button>
+              <div class="mode-grid-3">
+                <button class="mini-mode-btn blitz" id="btn-play-blitz">
+                  <span>⚡ BLITZ</span>
+                  <span class="mini-tag" id="home-blitz-tag">90 Sn</span>
+                </button>
+                <button class="mini-mode-btn daily" id="btn-play-daily">
+                  <span>📅 GÜNLÜK</span>
+                  <span class="mini-tag" id="home-daily-tag">Bugün</span>
+                </button>
+                <button class="mini-mode-btn bomb" id="btn-play-bomb">
+                  <span>💣 İMHA</span>
+                  <span class="mini-tag" id="home-bomb-tag">4 Hamle</span>
+                </button>
+              </div>
+              <div class="home-row">
+                <button class="sec-btn" id="btn-home-levels">📋 500 Bölüm</button>
+                <button class="sec-btn themes" id="btn-home-themes">🛒 Mağaza</button>
+                <button class="sec-btn ad" id="btn-home-ad">📺 +60 🪙</button>
+              </div>
+              <div class="home-row" style="grid-template-columns:1fr 1fr;">
+                <button class="sec-btn" id="btn-home-streak">📅 7 Günlük Seri</button>
+                <button class="sec-btn" id="btn-home-settings">⚙️ Ayarlar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Puzzle View -->
+        <div id="puzzle-view">
+          <div id="onboarding-hint" style="display:none;background:rgba(15,23,42,0.86);color:#fde047;border:1px solid #facc15;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;margin-bottom:4px;text-align:center;">
+            👆 Alttaki blokları tahtaya sürükle! Sıkışırsan SAKLA kutusunu kullan.
+          </div>
+          <canvas id="puzzleCanvas"></canvas>
+          <div class="puzzle-footer">
+            <button class="power-btn" id="btn-undo">↩️ Geri Al<br/>(🪙80)</button>
+            <button class="power-btn reroll" id="btn-reroll">🔄 Yenile<br/>(🪙120)</button>
+            <button class="power-btn laser" id="btn-laser">⚡ Satır Sil<br/>(🪙200)</button>
+            <button class="power-btn bomb" id="btn-bomb">💣 3x3 Bomba<br/>(🪙250)</button>
+          </div>
+        </div>
+
+        <!-- 500 Levels Screen -->
+        <div id="levels-view">
+          <div class="panel-header">
+            <h3>🗺️ 500 Bölüm Haritası</h3>
+            <button class="icon-btn" id="btn-close-levels">✕ Kapat</button>
+          </div>
+          <div class="region-tabs" id="region-tabs"></div>
+          <div class="levels-grid" id="levels-grid"></div>
+        </div>
+
+        <!-- Theme & Skins Shop -->
+        <div id="themes-view">
+          <div class="panel-header">
+            <h3>🛒 Mağaza</h3>
+            <button class="icon-btn" id="btn-close-themes">✕ Kapat</button>
+          </div>
+          <div class="region-tabs" id="shop-main-tabs">
+            <button class="region-tab active" data-shoptab="themes">🎨 Temalar (43)</button>
+            <button class="region-tab" data-shoptab="boosters">⚡ Güçlendirmeler</button>
+            <button class="region-tab" data-shoptab="iap">💎 Paketler &amp; IAP</button>
+          </div>
+          <div class="themes-filter" id="themes-filter"></div>
+          <div class="themes-list" id="themes-list"></div>
+          <div class="themes-list" id="boosters-list" style="display:none;"></div>
+          <div class="themes-list" id="iap-list" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div id="callout-toast">MUHTEŞEM!</div>
+
+      <!-- Level Win Modal -->
+      <div class="modal-overlay" id="levelwin-modal">
+        <div class="modal-card">
+          <h2>🎉 BÖLÜM TAMAM!</h2>
+          <p id="win-subtitle" style="font-size:13px;color:#cbd5e1;margin:0;">Harika hamleler!</p>
+          <div class="modal-scores">
+            <div><span>SKORUN</span><strong id="win-score">0</strong></div>
+            <div><span>ÖDÜL</span><strong id="win-coins">+🪙40</strong></div>
+          </div>
+          <div class="modal-btns">
+            <button class="secondary-cta" id="btn-double-ad">📺 Reklam İzle (2x Altın Kazan!)</button>
+            <button class="primary-cta" id="btn-next-level">SONRAKİ BÖLÜM ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div class="modal-overlay" id="gameover-modal">
+        <div class="modal-card">
+          <h2>HAMLE KALMADI!</h2>
+          <p style="font-size:13px;color:#cbd5e1;margin:0;">Tahtada kalan bloklar sığmıyor.</p>
+          <div class="modal-scores">
+            <div><span>SKOR</span><strong id="final-score">0</strong></div>
+            <div><span>REKOR</span><strong id="final-high">0</strong></div>
+          </div>
+          <div class="modal-btns">
+            <button class="secondary-cta" id="btn-revive-ad">📺 Reklam İzle &amp; Devam Et (3x3 Temizle)</button>
+            <button class="primary-cta" id="btn-restart">TEKRAR OYNA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile & League Modal -->
+      <div class="modal-overlay" id="profile-modal">
+        <div class="modal-card">
+          <div class="ad-badge" id="league-badge">🥉 BRONZ LİG</div>
+          <h2>🏆 Profil &amp; Lig</h2>
+          <div class="modal-scores" style="margin:10px 0;">
+            <div><span>KUPA</span><strong id="prof-trophies">0</strong></div>
+            <div><span>EN İYİ KOMBO</span><strong id="prof-combo">x0</strong></div>
+            <div><span>TAM TEMİZLİK</span><strong id="prof-allclear">0</strong></div>
+          </div>
+          <div id="league-list" style="text-align:left;display:flex;flex-direction:column;gap:5px;max-height:175px;overflow-y:auto;margin-bottom:12px;"></div>
+          <button class="primary-cta" id="btn-close-profile" style="width:100%;">KAPAT</button>
+        </div>
+      </div>
+
+      <!-- 7-Day Streak Modal -->
+      <div class="modal-overlay" id="streak-modal">
+        <div class="modal-card">
+          <h2>📅 7 Günlük Seri</h2>
+          <p style="font-size:12px;color:#cbd5e1;margin:0;">Her gün giriş yap, 7. günde büyük ödülü kap!</p>
+          <div class="streak-grid" id="streak-grid"></div>
+          <div class="modal-btns">
+            <button class="primary-cta" id="btn-claim-streak">GÜNLÜK ÖDÜLÜ AL</button>
+            <button class="secondary-cta" id="btn-close-streak" style="background:#334155;">KAPAT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div class="modal-overlay" id="pause-modal">
+        <div class="modal-card">
+          <h2>⏸ OYUN DURAKLATILDI</h2>
+          <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 14px;">İstediğin zaman devam edebilir veya bölümü baştan başlatabilirsin.</p>
+          <div class="modal-btns">
+            <button class="primary-cta" id="btn-pause-resume">▶ DEVAM ET</button>
+            <button class="secondary-cta" id="btn-pause-restart">🔄 BÖLÜMÜ YENİDEN BAŞLAT</button>
+            <button class="secondary-cta" id="btn-pause-home" style="background:#334155;">🏠 ANA MENÜ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div class="modal-overlay" id="settings-modal">
+        <div class="modal-card">
+          <h2>⚙️ Oyun Ayarları</h2>
+          <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0;text-align:left;">
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);padding:10px 12px;border-radius:12px;">
+              <span style="font-size:13px;font-weight:700;">🖥️ Grafik Kalitesi</span>
+              <button class="t-action-btn buy" id="set-gfx-btn">Yüksek</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);padding:10px 12px;border-radius:12px;">
+              <span style="font-size:13px;font-weight:700;">✨ Animasyonlar</span>
+              <button class="t-action-btn buy" id="set-anim-btn">Tam</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);padding:10px 12px;border-radius:12px;">
+              <span style="font-size:13px;font-weight:700;">🔊 Ses Efektleri</span>
+              <button class="t-action-btn equip" id="set-sound-btn">Açık</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);padding:10px 12px;border-radius:12px;">
+              <span style="font-size:13px;font-weight:700;">🎵 Arka Plan Müziği</span>
+              <button class="t-action-btn equip" id="set-music-btn">Açık</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.08);padding:10px 12px;border-radius:12px;">
+              <span style="font-size:13px;font-weight:700;">📳 Titreşim (Haptic)</span>
+              <button class="t-action-btn equip" id="set-vib-btn">Açık</button>
+            </div>
+          </div>
+          <div class="modal-btns">
+            <button class="secondary-cta" id="set-reset-btn" style="background:#991b1b;">🗑️ İlerlemeyi Sıfırla</button>
+            <button class="primary-cta" id="btn-close-settings">KAYDET &amp; KAPAT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AdMob / Unity Ads Simulation Overlay -->
+      <div class="modal-overlay" id="ad-modal">
+        <div class="modal-card">
+          <div class="ad-badge" id="ad-type-badge">REWARDED AD · ADMOB TASLAĞI</div>
+          <h2 id="ad-title">Sponsorlu Reklam</h2>
+          <p id="ad-desc" style="font-size:12.5px;color:#cbd5e1;margin:6px 0 14px;">
+            Android &amp; iOS sürümünde burada gerçek AdMob / Unity Ads reklamı oynatılır.
+          </p>
+          <div style="font-family:'Fredoka',sans-serif;font-size:34px;color:#38bdf8;margin:10px 0;" id="ad-timer">5</div>
+          <button class="primary-cta" id="btn-ad-claim" style="width:100%;" disabled>Ödül İçin Bekle (5s)</button>
+        </div>
+      </div>
+
+      <div id="admob-banner">
+        <div><span class="banner-tag">ADMOB</span><span>320x50 Mobil Banner Reklam Alanı</span></div>
+        <span style="font-size:10px;color:#38bdf8;font-weight:700;">Test SDK</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- Ultra-Distinct Themes with Custom UI Colors & Board Watermarks ---
+      const THEMES = [
+        {
+          id: 'cyber', name: 'Cyber Tokyo Neon', cat: 'Anime', emoji: '⚡',
+          desc: 'Gece Tokyo neon ışıkları ve parlak devre blokları',
+          coinCost: 0, adCost: 0,
+          bgGrad: 'linear-gradient(160deg, #090d16 0%, #1e1b4b 100%)',
+          frameBg: 'rgba(10, 15, 30, 0.92)', hudBg: 'rgba(10, 14, 24, 0.65)',
+          textMain: '#f8fafc', textSub: '#94a3b8', cardBg: 'rgba(30, 41, 59, 0.78)', cardBorder: 'rgba(255,255,255,0.14)',
+          border: '#38bdf8', accent: '#38bdf8', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #2563eb, #38bdf8)',
+          boardBg: '#070b14', cellEven: 'rgba(17, 24, 39, 0.62)', cellOdd: 'rgba(30, 41, 59, 0.62)',
+          blocks: ['#06b6d4', '#ec4899', '#8b5cf6', '#facc15', '#10b981', '#f97316'],
+          particleType: 'neon', relief: 'cyber'
+        },
+        {
+          id: 'sakura', name: 'Sakura Kiraz Çiçeği', cat: 'Anime', emoji: '🌸',
+          desc: 'Beyaz & kiraz çiçeği tonları, tahta arkasında sakura ağacı kabartması!',
+          coinCost: 600, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #fff5f8 0%, #fbcfe8 100%)',
+          frameBg: 'rgba(255, 248, 251, 0.95)', hudBg: 'rgba(255, 240, 246, 0.82)',
+          textMain: '#500724', textSub: '#9d174d', cardBg: 'rgba(255, 255, 255, 0.62)', cardBorder: 'rgba(244, 114, 182, 0.4)',
+          border: '#ec4899', accent: '#db2777', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #db2777, #f472b6)',
+          boardBg: '#fff1f5', cellEven: 'rgba(252, 231, 243, 0.72)', cellOdd: 'rgba(251, 207, 232, 0.72)',
+          blocks: ['#ffffff', '#fbcfe8', '#f472b6', '#fda4af', '#fb7185', '#f9a8d4'],
+          particleType: 'sakura', relief: 'sakura'
+        },
+        {
+          id: 'ninja', name: 'Kızıl Gölge Ninja', cat: 'Anime', emoji: '🥷',
+          desc: 'Obsidyen gece, kızıl kor ve shuriken kabartmalı tahta',
+          coinCost: 1100, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #180808 0%, #3b0a0a 100%)',
+          frameBg: 'rgba(24, 8, 8, 0.94)', hudBg: 'rgba(24, 8, 8, 0.72)',
+          textMain: '#fef2f2', textSub: '#fca5a5', cardBg: 'rgba(69, 10, 10, 0.72)', cardBorder: 'rgba(239, 68, 68, 0.35)',
+          border: '#ef4444', accent: '#ef4444', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #b91c1c, #ef4444)',
+          boardBg: '#120505', cellEven: 'rgba(38, 11, 11, 0.62)', cellOdd: 'rgba(51, 16, 16, 0.62)',
+          blocks: ['#ef4444', '#f97316', '#eab308', '#dc2626', '#991b1b', '#64748b'],
+          particleType: 'embers', relief: 'ninja'
+        },
+        {
+          id: 'titanium', name: 'Titanyum Kahraman', cat: 'Kahraman', emoji: '🛡️',
+          desc: 'Zırh blokları ve altıgen reaktör kalkanı kabartması',
+          coinCost: 1200, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%)',
+          frameBg: 'rgba(15, 23, 42, 0.93)', hudBg: 'rgba(15, 23, 42, 0.72)',
+          textMain: '#f8fafc', textSub: '#93c5fd', cardBg: 'rgba(30, 58, 138, 0.65)', cardBorder: 'rgba(96, 165, 250, 0.35)',
+          border: '#60a5fa', accent: '#60a5fa', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #dc2626, #2563eb)',
+          boardBg: '#0b1120', cellEven: 'rgba(23, 37, 84, 0.62)', cellOdd: 'rgba(30, 58, 138, 0.62)',
+          blocks: ['#dc2626', '#facc15', '#38bdf8', '#2563eb', '#94a3b8', '#10b981'],
+          particleType: 'sparks', relief: 'shield'
+        },
+        {
+          id: 'cosmic', name: 'Kozmik Galaksi', cat: 'Kahraman', emoji: '🌌',
+          desc: 'Derin uzay nebulası ve halkalı gezegen kabartması',
+          coinCost: 1500, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #090514 0%, #3b0764 100%)',
+          frameBg: 'rgba(18, 8, 36, 0.93)', hudBg: 'rgba(18, 8, 36, 0.72)',
+          textMain: '#faf5ff', textSub: '#d8b4fe', cardBg: 'rgba(59, 7, 100, 0.65)', cardBorder: 'rgba(192, 132, 252, 0.35)',
+          border: '#c084fc', accent: '#c084fc', accentText: '#1e0536',
+          btnGrad: 'linear-gradient(135deg, #7e22ce, #ec4899)',
+          boardBg: '#0c051a', cellEven: 'rgba(35, 16, 66, 0.62)', cellOdd: 'rgba(46, 22, 87, 0.62)',
+          blocks: ['#a855f7', '#ec4899', '#38bdf8', '#facc15', '#2dd4bf', '#6366f1'],
+          particleType: 'stars', relief: 'cosmic'
+        },
+        {
+          id: 'nitro', name: 'Karbon Nitro Yarış', cat: 'Araba', emoji: '🏎️',
+          desc: 'Karbon tahta, yarış şeritli bloklar ve damalı bayrak kabartması',
+          coinCost: 1000, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #111827 0%, #1f2937 100%)',
+          frameBg: 'rgba(17, 24, 39, 0.94)', hudBg: 'rgba(17, 24, 39, 0.75)',
+          textMain: '#f8fafc', textSub: '#fcd34d', cardBg: 'rgba(39, 39, 42, 0.82)', cardBorder: 'rgba(245, 158, 11, 0.35)',
+          border: '#f59e0b', accent: '#f59e0b', accentText: '#111827',
+          btnGrad: 'linear-gradient(135deg, #dc2626, #f59e0b)',
+          boardBg: '#09090b', cellEven: 'rgba(24, 24, 27, 0.62)', cellOdd: 'rgba(39, 39, 42, 0.62)',
+          blocks: ['#ef4444', '#facc15', '#3b82f6', '#f97316', '#22c55e', '#e2e8f0'],
+          particleType: 'speed', relief: 'racing'
+        },
+        {
+          id: 'drift', name: 'Gece Drift Asfaltı', cat: 'Araba', emoji: '🏁',
+          desc: 'Neon alt aydınlatmalı gece yarışı ve hız göstergesi kabartması',
+          coinCost: 1400, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #020617 0%, #0f172a 100%)',
+          frameBg: 'rgba(8, 12, 24, 0.94)', hudBg: 'rgba(8, 12, 24, 0.75)',
+          textMain: '#ecfeff', textSub: '#67e8f9', cardBg: 'rgba(15, 23, 42, 0.82)', cardBorder: 'rgba(34, 211, 238, 0.35)',
+          border: '#22d3ee', accent: '#22d3ee', accentText: '#020617',
+          btnGrad: 'linear-gradient(135deg, #0891b2, #22d3ee)',
+          boardBg: '#050811', cellEven: 'rgba(17, 24, 39, 0.62)', cellOdd: 'rgba(30, 41, 59, 0.62)',
+          blocks: ['#22d3ee', '#f43f5e', '#a3e635', '#f59e0b', '#818cf8', '#fb923c'],
+          particleType: 'speed', relief: 'racing'
+        },
+        {
+          id: 'wood', name: 'Klasik Tropik Ahşap', cat: 'Klasik', emoji: '🪵',
+          desc: 'Sıcak çöl kumu, ahşap bloklar ve tropik yaprak kabartması',
+          coinCost: 400, adCost: 1,
+          bgGrad: 'linear-gradient(160deg, #eed9b7 0%, #dfc092 100%)',
+          frameBg: 'rgba(244, 228, 200, 0.95)', hudBg: 'rgba(255, 248, 235, 0.82)',
+          textMain: '#3E2723', textSub: '#6F4E37', cardBg: 'rgba(255, 255, 255, 0.75)', cardBorder: 'rgba(111, 78, 55, 0.25)',
+          border: '#8D6E63', accent: '#D97706', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #2D6A4F, #52B788)',
+          boardBg: '#3E2723', cellEven: 'rgba(92, 64, 51, 0.62)', cellOdd: 'rgba(111, 78, 55, 0.62)',
+          blocks: ['#2D6A4F', '#52B788', '#E9C46A', '#E76F51', '#2A9D8F', '#F4A261'],
+          particleType: 'stars', relief: 'leaf'
+        }        ,
+        {
+          id: 'love', name: 'Love & Kalp', cat: 'Özel', emoji: '💖',
+          desc: 'Romantik pembe/kırmızı tonlar, uçuşan kalpler ve kalp kabartması',
+          coinCost: 500, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #4c0519 0%, #831843 100%)',
+          frameBg: 'rgba(76, 5, 25, 0.94)', hudBg: 'rgba(76, 5, 25, 0.72)',
+          textMain: '#fff1f2', textSub: '#fda4af', cardBg: 'rgba(131, 24, 67, 0.65)', cardBorder: 'rgba(251, 113, 133, 0.4)',
+          border: '#fb7185', accent: '#f43f5e', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #e11d48, #fb7185)',
+          boardBg: '#3b0716', cellEven: 'rgba(136, 19, 55, 0.78)', cellOdd: 'rgba(159, 18, 57, 0.78)',
+          blocks: ['#ffffff', '#fda4af', '#fb7185', '#f43f5e', '#e11d48', '#f9a8d4'],
+          particleType: 'hearts', relief: 'hearts'
+        },
+        {
+          id: 'xmas', name: 'Yılbaşı & Kar', cat: 'Özel', emoji: '🎄',
+          desc: 'Yağan kar taneleri, çam ağacı kabartması ve kırmızı-yeşil yılbaşı renkleri',
+          coinCost: 550, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #064e3b 0%, #022c22 100%)',
+          frameBg: 'rgba(6, 58, 44, 0.94)', hudBg: 'rgba(6, 58, 44, 0.75)',
+          textMain: '#ecfdf5', textSub: '#a7f3d0', cardBg: 'rgba(6, 78, 59, 0.75)', cardBorder: 'rgba(52, 211, 153, 0.35)',
+          border: '#ef4444', accent: '#fbbf24', accentText: '#064e3b',
+          btnGrad: 'linear-gradient(135deg, #dc2626, #16a34a)',
+          boardBg: '#03291f', cellEven: 'rgba(6, 78, 59, 0.62)', cellOdd: 'rgba(4, 120, 87, 0.72)',
+          blocks: ['#ef4444', '#22c55e', '#facc15', '#ffffff', '#dc2626', '#10b981'],
+          particleType: 'snow', relief: 'pine'
+        },
+        {
+          id: 'halloween', name: 'Cadılar Bayramı', cat: 'Özel', emoji: '🎃',
+          desc: 'Gece turuncusu, balkabağı kabartması ve gizemli mor bloklar',
+          coinCost: 650, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #1a0b2e 0%, #3b0764 100%)',
+          frameBg: 'rgba(26, 11, 46, 0.94)', hudBg: 'rgba(26, 11, 46, 0.75)',
+          textMain: '#fff7ed', textSub: '#fdba74', cardBg: 'rgba(59, 7, 100, 0.65)', cardBorder: 'rgba(249, 115, 22, 0.4)',
+          border: '#f97316', accent: '#f97316', accentText: '#1a0b2e',
+          btnGrad: 'linear-gradient(135deg, #ea580c, #9333ea)',
+          boardBg: '#120621', cellEven: 'rgba(46, 16, 101, 0.62)', cellOdd: 'rgba(59, 7, 100, 0.62)',
+          blocks: ['#f97316', '#a855f7', '#eab308', '#84cc16', '#ea580c', '#c084fc'],
+          particleType: 'embers', relief: 'pumpkin'
+        },
+        {
+          id: 'ocean', name: 'Derin Okyanus', cat: 'Doğa', emoji: '🐠',
+          desc: 'Yükselen su kabarcıkları ve dalga kabartmalı turkuaz deniz',
+          coinCost: 500, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #0c4a6e 0%, #082f49 100%)',
+          frameBg: 'rgba(8, 47, 73, 0.94)', hudBg: 'rgba(8, 47, 73, 0.75)',
+          textMain: '#f0f9ff', textSub: '#7dd3fc', cardBg: 'rgba(12, 74, 110, 0.72)', cardBorder: 'rgba(56, 189, 248, 0.35)',
+          border: '#38bdf8', accent: '#2dd4bf', accentText: '#082f49',
+          btnGrad: 'linear-gradient(135deg, #0284c7, #14b8a6)',
+          boardBg: '#062438', cellEven: 'rgba(12, 74, 110, 0.62)', cellOdd: 'rgba(7, 89, 133, 0.62)',
+          blocks: ['#38bdf8', '#2dd4bf', '#f472b6', '#facc15', '#0ea5e9', '#67e8f9'],
+          particleType: 'bubbles', relief: 'wave'
+        },
+        {
+          id: 'pyramid', name: 'Mısır Piramitleri', cat: 'Özel', emoji: '🏜️',
+          desc: 'Altın kum fırtınası ve gizemli piramit kabartması',
+          coinCost: 700, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #78350f 0%, #451a03 100%)',
+          frameBg: 'rgba(69, 26, 3, 0.94)', hudBg: 'rgba(69, 26, 3, 0.75)',
+          textMain: '#fef3c7', textSub: '#fcd34d', cardBg: 'rgba(120, 53, 15, 0.72)', cardBorder: 'rgba(251, 191, 36, 0.4)',
+          border: '#f59e0b', accent: '#fbbf24', accentText: '#451a03',
+          btnGrad: 'linear-gradient(135deg, #d97706, #fbbf24)',
+          boardBg: '#2e1002', cellEven: 'rgba(120, 53, 15, 0.62)', cellOdd: 'rgba(146, 64, 14, 0.62)',
+          blocks: ['#fbbf24', '#f59e0b', '#06b6d4', '#ea580c', '#fde047', '#d97706'],
+          particleType: 'gold', relief: 'pyramid'
+        },
+        {
+          id: 'goldlux', name: 'Altın Lüks VIP', cat: 'Özel', emoji: '👑',
+          desc: 'Siyah kadife zemin üzerinde 24 ayar altın taç kabartması',
+          coinCost: 1600, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #18181b 0%, #09090b 100%)',
+          frameBg: 'rgba(12, 12, 14, 0.96)', hudBg: 'rgba(12, 12, 14, 0.82)',
+          textMain: '#fefce8', textSub: '#fde047', cardBg: 'rgba(39, 39, 42, 0.8)', cardBorder: 'rgba(250, 204, 21, 0.45)',
+          border: '#facc15', accent: '#facc15', accentText: '#09090b',
+          btnGrad: 'linear-gradient(135deg, #ca8a04, #facc15)',
+          boardBg: '#09090b', cellEven: 'rgba(24, 24, 27, 0.64)', cellOdd: 'rgba(39, 39, 42, 0.64)',
+          blocks: ['#facc15', '#eab308', '#fef08a', '#f59e0b', '#e2e8f0', '#ca8a04'],
+          particleType: 'gold', relief: 'crown'
+        },
+        {
+          id: 'arcade', name: 'Retro 8-Bit Arcade', cat: 'Retro', emoji: '👾',
+          desc: 'Klasik atari salonu pikselleri ve neon grid kabartması',
+          coinCost: 750, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #1e1b4b 0%, #312e81 100%)',
+          frameBg: 'rgba(23, 20, 62, 0.94)', hudBg: 'rgba(23, 20, 62, 0.78)',
+          textMain: '#f8fafc', textSub: '#a5b4fc', cardBg: 'rgba(49, 46, 129, 0.7)', cardBorder: 'rgba(129, 140, 248, 0.4)',
+          border: '#a855f7', accent: '#4ade80', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #9333ea, #22c55e)',
+          boardBg: '#0f0d2e', cellEven: 'rgba(30, 27, 75, 0.62)', cellOdd: 'rgba(49, 46, 129, 0.62)',
+          blocks: ['#4ade80', '#f43f5e', '#facc15', '#38bdf8', '#c084fc', '#fb923c'],
+          particleType: 'pixels', relief: 'cyber'
+        },
+        {
+          id: 'glacier', name: 'Buzul Krallığı', cat: 'Doğa', emoji: '❄️',
+          desc: 'Berrak buz mavisi, kar fırtınası ve kar tanesi kabartması',
+          coinCost: 600, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #e0f2fe 0%, #bae6fd 100%)',
+          frameBg: 'rgba(240, 249, 255, 0.95)', hudBg: 'rgba(224, 242, 254, 0.62)',
+          textMain: '#0c4a6e', textSub: '#0284c7', cardBg: 'rgba(255, 255, 255, 0.62)', cardBorder: 'rgba(56, 189, 248, 0.45)',
+          border: '#0284c7', accent: '#0284c7', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #0284c7, #38bdf8)',
+          boardBg: '#e0f2fe', cellEven: 'rgba(186, 230, 253, 0.75)', cellOdd: 'rgba(125, 211, 252, 0.65)',
+          blocks: ['#ffffff', '#bae6fd', '#38bdf8', '#0ea5e9', '#7dd3fc', '#0284c7'],
+          particleType: 'snow', relief: 'snowflake'
+        },
+        {
+          id: 'candy', name: 'Şeker Dünyası', cat: 'Özel', emoji: '🍭',
+          desc: 'Pastel şekerleme blokları ve tatlı lolipop kabartması',
+          coinCost: 550, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #fdf4ff 0%, #f5d0fe 100%)',
+          frameBg: 'rgba(253, 244, 255, 0.95)', hudBg: 'rgba(250, 232, 255, 0.62)',
+          textMain: '#701a75', textSub: '#a21caf', cardBg: 'rgba(255, 255, 255, 0.64)', cardBorder: 'rgba(232, 121, 249, 0.45)',
+          border: '#d946ef', accent: '#d946ef', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #d946ef, #fb7185)',
+          boardBg: '#fae8ff', cellEven: 'rgba(245, 208, 254, 0.75)', cellOdd: 'rgba(240, 171, 252, 0.65)',
+          blocks: ['#f472b6', '#38bdf8', '#facc15', '#4ade80', '#c084fc', '#fb923c'],
+          particleType: 'sakura', relief: 'candy'
+        },
+        {
+          id: 'volcano', name: 'Lav Volkanı', cat: 'Doğa', emoji: '🌋',
+          desc: 'Kızgın magma akıntısı ve volkanik krater kabartması',
+          coinCost: 850, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #270909 0%, #7f1d1d 100%)',
+          frameBg: 'rgba(39, 9, 9, 0.94)', hudBg: 'rgba(39, 9, 9, 0.78)',
+          textMain: '#fef2f2', textSub: '#fca5a5', cardBg: 'rgba(127, 29, 29, 0.65)', cardBorder: 'rgba(249, 115, 22, 0.4)',
+          border: '#f97316', accent: '#f97316', accentText: '#270909',
+          btnGrad: 'linear-gradient(135deg, #dc2626, #f97316)',
+          boardBg: '#1c0505', cellEven: 'rgba(69, 10, 10, 0.62)', cellOdd: 'rgba(127, 29, 29, 0.76)',
+          blocks: ['#ef4444', '#f97316', '#facc15', '#dc2626', '#fb923c', '#57534e'],
+          particleType: 'embers', relief: 'pyramid'
+        },
+        {
+          id: 'emerald', name: 'Zümrüt Orman', cat: 'Doğa', emoji: '🌿',
+          desc: 'Yağmur ormanı yeşili, ateş böcekleri ve yaprak kabartması',
+          coinCost: 600, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #052e16 0%, #14532d 100%)',
+          frameBg: 'rgba(5, 46, 22, 0.94)', hudBg: 'rgba(5, 46, 22, 0.78)',
+          textMain: '#f0fdf4', textSub: '#86efac', cardBg: 'rgba(20, 83, 45, 0.72)', cardBorder: 'rgba(74, 222, 128, 0.35)',
+          border: '#4ade80', accent: '#4ade80', accentText: '#052e16',
+          btnGrad: 'linear-gradient(135deg, #16a34a, #4ade80)',
+          boardBg: '#031f0e', cellEven: 'rgba(20, 83, 45, 0.62)', cellOdd: 'rgba(22, 101, 52, 0.82)',
+          blocks: ['#4ade80', '#22c55e', '#10b981', '#a3e635', '#facc15', '#2dd4bf'],
+          particleType: 'neon', relief: 'leaf'
+        },
+        {
+          id: 'samurai', name: 'Gümüş Samuray', cat: 'Anime', emoji: '⚔️',
+          desc: 'Çelik grisi, katana kesikleri ve dolunay kabartması',
+          coinCost: 950, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #0f172a 0%, #334155 100%)',
+          frameBg: 'rgba(15, 23, 42, 0.94)', hudBg: 'rgba(15, 23, 42, 0.78)',
+          textMain: '#f8fafc', textSub: '#cbd5e1', cardBg: 'rgba(51, 65, 85, 0.75)', cardBorder: 'rgba(226, 232, 240, 0.3)',
+          border: '#e2e8f0', accent: '#f43f5e', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #475569, #e11d48)',
+          boardBg: '#090d16', cellEven: 'rgba(30, 41, 59, 0.62)', cellOdd: 'rgba(51, 65, 85, 0.62)',
+          blocks: ['#e2e8f0', '#94a3b8', '#f43f5e', '#64748b', '#ef4444', '#f8fafc'],
+          particleType: 'sparks', relief: 'ninja'
+        },
+        {
+          id: 'mecha', name: 'Mecha Robot', cat: 'Anime', emoji: '🤖',
+          desc: 'Endüstriyel turuncu-mavi robot zırhı ve dişli çark kabartması',
+          coinCost: 1050, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #1e293b 0%, #0f172a 100%)',
+          frameBg: 'rgba(15, 23, 42, 0.94)', hudBg: 'rgba(15, 23, 42, 0.78)',
+          textMain: '#f8fafc', textSub: '#fb923c', cardBg: 'rgba(30, 41, 59, 0.82)', cardBorder: 'rgba(251, 146, 60, 0.4)',
+          border: '#fb923c', accent: '#38bdf8', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #ea580c, #0284c7)',
+          boardBg: '#090d16', cellEven: 'rgba(30, 41, 59, 0.62)', cellOdd: 'rgba(51, 65, 85, 0.62)',
+          blocks: ['#fb923c', '#38bdf8', '#e2e8f0', '#facc15', '#ef4444', '#64748b'],
+          particleType: 'sparks', relief: 'shield'
+        },
+        {
+          id: 'f1', name: 'Formula Süper Hız', cat: 'Araba', emoji: '🏎️',
+          desc: 'Kırmızı pist çizgileri, hız parçacıkları ve damalı bayrak kabartması',
+          coinCost: 1100, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #450a0a 0%, #18181b 100%)',
+          frameBg: 'rgba(24, 24, 27, 0.95)', hudBg: 'rgba(24, 24, 27, 0.8)',
+          textMain: '#f8fafc', textSub: '#fca5a5', cardBg: 'rgba(39, 39, 42, 0.82)', cardBorder: 'rgba(239, 68, 68, 0.45)',
+          border: '#ef4444', accent: '#ef4444', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #dc2626, #991b1b)',
+          boardBg: '#09090b', cellEven: 'rgba(24, 24, 27, 0.64)', cellOdd: 'rgba(39, 39, 42, 0.64)',
+          blocks: ['#ef4444', '#ffffff', '#facc15', '#38bdf8', '#dc2626', '#71717a'],
+          particleType: 'speed', relief: 'racing'
+        },
+        {
+          id: 'rally', name: 'Çöl Ralli Şampiyonu', cat: 'Araba', emoji: '🚙',
+          desc: 'Toprak pist, turuncu ralli şeritleri ve lastik izi kabartması',
+          coinCost: 900, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #7c2d12 0%, #431407 100%)',
+          frameBg: 'rgba(67, 20, 7, 0.94)', hudBg: 'rgba(67, 20, 7, 0.78)',
+          textMain: '#fff7ed', textSub: '#fdba74', cardBg: 'rgba(124, 45, 18, 0.72)', cardBorder: 'rgba(251, 146, 60, 0.4)',
+          border: '#fb923c', accent: '#facc15', accentText: '#431407',
+          btnGrad: 'linear-gradient(135deg, #ea580c, #eab308)',
+          boardBg: '#290c04', cellEven: 'rgba(67, 20, 7, 0.62)', cellOdd: 'rgba(124, 45, 18, 0.78)',
+          blocks: ['#f97316', '#facc15', '#38bdf8', '#e2e8f0', '#ef4444', '#a16207'],
+          particleType: 'speed', relief: 'racing'
+        },
+        {
+          id: 'station', name: 'Uzay İstasyonu', cat: 'Kahraman', emoji: '🚀',
+          desc: 'Beyaz yörünge modülü ve yıldızlı uzay penceresi kabartması',
+          coinCost: 1150, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #020617 0%, #1e293b 100%)',
+          frameBg: 'rgba(15, 23, 42, 0.94)', hudBg: 'rgba(15, 23, 42, 0.8)',
+          textMain: '#f8fafc', textSub: '#7dd3fc', cardBg: 'rgba(30, 41, 59, 0.8)', cardBorder: 'rgba(56, 189, 248, 0.35)',
+          border: '#38bdf8', accent: '#38bdf8', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #0284c7, #6366f1)',
+          boardBg: '#020617', cellEven: 'rgba(15, 23, 42, 0.62)', cellOdd: 'rgba(30, 41, 59, 0.62)',
+          blocks: ['#f8fafc', '#38bdf8', '#818cf8', '#f59e0b', '#2dd4bf', '#94a3b8'],
+          particleType: 'stars', relief: 'cosmic'
+        },
+        {
+          id: 'moon', name: 'Dolunay Gecesi', cat: 'Doğa', emoji: '🌕',
+          desc: 'Sakin gece mavisi, parlayan yıldızlar ve ay kabartması',
+          coinCost: 550, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%)',
+          frameBg: 'rgba(15, 23, 42, 0.94)', hudBg: 'rgba(15, 23, 42, 0.78)',
+          textMain: '#fefce8', textSub: '#fde047', cardBg: 'rgba(30, 27, 75, 0.72)', cardBorder: 'rgba(253, 224, 71, 0.35)',
+          border: '#fde047', accent: '#fde047', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #4338ca, #eab308)',
+          boardBg: '#090d1f', cellEven: 'rgba(30, 27, 75, 0.62)', cellOdd: 'rgba(49, 46, 129, 0.78)',
+          blocks: ['#fef08a', '#fde047', '#818cf8', '#38bdf8', '#e2e8f0', '#c084fc'],
+          particleType: 'stars', relief: 'ninja'
+        },
+        {
+          id: 'rainbow', name: 'Gökkuşağı Prizma', cat: 'Özel', emoji: '🌈',
+          desc: 'Canlı prizma renkleri ve gökyüzü parlaklığı',
+          coinCost: 800, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #2563eb 0%, #db2777 100%)',
+          frameBg: 'rgba(15, 23, 42, 0.64)', hudBg: 'rgba(15, 23, 42, 0.7)',
+          textMain: '#ffffff', textSub: '#fbcfe8', cardBg: 'rgba(30, 41, 59, 0.72)', cardBorder: 'rgba(255,255,255,0.28)',
+          border: '#f472b6', accent: '#facc15', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #ec4899, #f59e0b)',
+          boardBg: '#1e1b4b', cellEven: 'rgba(49, 46, 129, 0.78)', cellOdd: 'rgba(67, 56, 202, 0.78)',
+          blocks: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],
+          particleType: 'neon', relief: 'cosmic'
+        },
+        {
+          id: 'steampunk', name: 'Zaman Çarkı', cat: 'Retro', emoji: '⚙️',
+          desc: 'Bronz mekanik dişliler ve buhar çağı saat kabartması',
+          coinCost: 900, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #451a03 0%, #292524 100%)',
+          frameBg: 'rgba(41, 37, 36, 0.94)', hudBg: 'rgba(41, 37, 36, 0.8)',
+          textMain: '#fef3c7', textSub: '#d97706', cardBg: 'rgba(68, 64, 60, 0.78)', cardBorder: 'rgba(217, 119, 6, 0.45)',
+          border: '#d97706', accent: '#f59e0b', accentText: '#292524',
+          btnGrad: 'linear-gradient(135deg, #b45309, #f59e0b)',
+          boardBg: '#1c1917', cellEven: 'rgba(41, 37, 36, 0.64)', cellOdd: 'rgba(68, 64, 60, 0.62)',
+          blocks: ['#d97706', '#f59e0b', '#fbbf24', '#78716c', '#b45309', '#2dd4bf'],
+          particleType: 'gold', relief: 'shield'
+        },
+        {
+          id: 'pirate', name: 'Korsan Hazinesi', cat: 'Özel', emoji: '🏴‍☠️',
+          desc: 'Koyu ahşap güverte, altın sikkeler ve gemi dümeni kabartması',
+          coinCost: 850, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #1c1917 0%, #0c4a6e 100%)',
+          frameBg: 'rgba(28, 25, 23, 0.94)', hudBg: 'rgba(28, 25, 23, 0.78)',
+          textMain: '#fef3c7', textSub: '#fcd34d', cardBg: 'rgba(41, 37, 36, 0.78)', cardBorder: 'rgba(250, 204, 21, 0.35)',
+          border: '#eab308', accent: '#facc15', accentText: '#1c1917',
+          btnGrad: 'linear-gradient(135deg, #b45309, #0284c7)',
+          boardBg: '#17120e', cellEven: 'rgba(46, 32, 24, 0.62)', cellOdd: 'rgba(66, 46, 34, 0.62)',
+          blocks: ['#facc15', '#dc2626', '#0ea5e9', '#a16207', '#e2e8f0', '#16a34a'],
+          particleType: 'gold', relief: 'wave'
+        },
+        {
+          id: 'pixel', name: 'Piksel Ormanı', cat: 'Retro', emoji: '🟩',
+          desc: 'Küp bloklu piksel dünyası ve yeşil piksel parçacıkları',
+          coinCost: 700, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #14532d 0%, #3f6212 100%)',
+          frameBg: 'rgba(20, 83, 45, 0.94)', hudBg: 'rgba(20, 83, 45, 0.78)',
+          textMain: '#f7fee7', textSub: '#bef264', cardBg: 'rgba(22, 101, 52, 0.75)', cardBorder: 'rgba(163, 230, 53, 0.4)',
+          border: '#a3e635', accent: '#a3e635', accentText: '#14532d',
+          btnGrad: 'linear-gradient(135deg, #65a30d, #22c55e)',
+          boardBg: '#0c2e19', cellEven: 'rgba(22, 101, 52, 0.62)', cellOdd: 'rgba(21, 128, 61, 0.82)',
+          blocks: ['#84cc16', '#22c55e', '#38bdf8', '#a16207', '#facc15', '#ef4444'],
+          particleType: 'pixels', relief: 'leaf'
+        },
+        {
+          id: 'winter', name: 'Kış Masalı', cat: 'Doğa', emoji: '⛄',
+          desc: 'Yumuşak kar beyazı, buz mavisi ve çam kabartması',
+          coinCost: 600, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #f8fafc 0%, #cbd5e1 100%)',
+          frameBg: 'rgba(248, 250, 252, 0.95)', hudBg: 'rgba(241, 245, 249, 0.62)',
+          textMain: '#1e293b', textSub: '#475569', cardBg: 'rgba(255, 255, 255, 0.64)', cardBorder: 'rgba(148, 163, 184, 0.45)',
+          border: '#64748b', accent: '#0ea5e9', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+          boardBg: '#e2e8f0', cellEven: 'rgba(241, 245, 249, 0.64)', cellOdd: 'rgba(203, 213, 225, 0.8)',
+          blocks: ['#ffffff', '#38bdf8', '#818cf8', '#fb7185', '#94a3b8', '#2dd4bf'],
+          particleType: 'snow', relief: 'snowflake'
+        },
+        {
+          id: 'autumn', name: 'Sonbahar Yaprakları', cat: 'Doğa', emoji: '🍁',
+          desc: 'Kızıl, turuncu ve altın sonbahar yapraklarıyla sıcak görünüm',
+          coinCost: 550, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #7c2d12 0%, #9a3412 100%)',
+          frameBg: 'rgba(67, 20, 7, 0.94)', hudBg: 'rgba(67, 20, 7, 0.78)',
+          textMain: '#fff7ed', textSub: '#fed7aa', cardBg: 'rgba(124, 45, 18, 0.72)', cardBorder: 'rgba(251, 146, 60, 0.4)',
+          border: '#fb923c', accent: '#f59e0b', accentText: '#431407',
+          btnGrad: 'linear-gradient(135deg, #ea580c, #f59e0b)',
+          boardBg: '#2e0f05', cellEven: 'rgba(92, 34, 14, 0.62)', cellOdd: 'rgba(124, 45, 18, 0.82)',
+          blocks: ['#f97316', '#eab308', '#dc2626', '#fbbf24', '#b45309', '#84cc16'],
+          particleType: 'sakura', relief: 'leaf'
+        },
+        {
+          id: 'sunset', name: 'Tropik Gün Batımı', cat: 'Doğa', emoji: '🌅',
+          desc: 'Turuncu-mor sahil akşamı ve palmiye ufku kabartması',
+          coinCost: 650, adCost: 2,
+          bgGrad: 'linear-gradient(160deg, #f97316 0%, #7e22ce 100%)',
+          frameBg: 'rgba(46, 16, 68, 0.92)', hudBg: 'rgba(46, 16, 68, 0.72)',
+          textMain: '#fff7ed', textSub: '#fdba74', cardBg: 'rgba(88, 28, 135, 0.65)', cardBorder: 'rgba(251, 146, 60, 0.4)',
+          border: '#fb923c', accent: '#facc15', accentText: '#2e1044',
+          btnGrad: 'linear-gradient(135deg, #f97316, #db2777)',
+          boardBg: '#240b36', cellEven: 'rgba(59, 7, 100, 0.82)', cellOdd: 'rgba(88, 28, 135, 0.78)',
+          blocks: ['#f97316', '#facc15', '#ec4899', '#a855f7', '#fb7185', '#38bdf8'],
+          particleType: 'stars', relief: 'wave'
+        },
+        {
+          id: 'royal', name: 'Kraliyet Moru', cat: 'Özel', emoji: '💜',
+          desc: 'Asil mor kadife, altın işlemeler ve taç kabartması',
+          coinCost: 1200, adCost: 3,
+          bgGrad: 'linear-gradient(160deg, #3b0764 0%, #1e1b4b 100%)',
+          frameBg: 'rgba(36, 7, 66, 0.94)', hudBg: 'rgba(36, 7, 66, 0.78)',
+          textMain: '#faf5ff', textSub: '#e9d5ff', cardBg: 'rgba(76, 29, 149, 0.68)', cardBorder: 'rgba(250, 204, 21, 0.4)',
+          border: '#facc15', accent: '#facc15', accentText: '#2e1065',
+          btnGrad: 'linear-gradient(135deg, #7e22ce, #eab308)',
+          boardBg: '#1e0538', cellEven: 'rgba(59, 7, 100, 0.62)', cellOdd: 'rgba(76, 29, 149, 0.82)',
+          blocks: ['#c084fc', '#facc15', '#a855f7', '#ec4899', '#818cf8', '#fde047'],
+          particleType: 'gold', relief: 'crown'
+        }        ,
+        {
+          id: 'vip_aurora', name: 'VIP Kuzey Işıkları', cat: 'VIP Animasyon', emoji: '🌌', isVIP: true, soundProfile: 'crystal',
+          desc: 'Blokların içinde dalgalanan canlı Aurora ışıkları ve kutup ufku kabartması',
+          coinCost: 2200, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #022c22 0%, #1e1b4b 100%)',
+          frameBg: 'rgba(6, 24, 34, 0.94)', hudBg: 'rgba(6, 24, 34, 0.78)',
+          textMain: '#ecfdf5', textSub: '#6ee7b7', cardBg: 'rgba(15, 45, 55, 0.72)', cardBorder: 'rgba(52, 211, 153, 0.45)',
+          border: '#34d399', accent: '#34d399', accentText: '#022c22',
+          btnGrad: 'linear-gradient(135deg, #10b981, #8b5cf6)',
+          boardBg: '#041820', cellEven: 'rgba(10, 42, 52, 0.56)', cellOdd: 'rgba(18, 56, 68, 0.56)',
+          blocks: ['#34d399', '#2dd4bf', '#818cf8', '#a78bfa', '#38bdf8', '#6ee7b7'],
+          particleType: 'neon', relief: 'aurora'
+        },
+        {
+          id: 'vip_holo', name: 'VIP Holografik Prizma', cat: 'VIP Animasyon', emoji: '💎', isVIP: true, soundProfile: 'crystal',
+          desc: 'Sürekli gökkuşağı prizma yansıması saçan canlı holografik bloklar',
+          coinCost: 2400, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #1e1b4b 0%, #4c1d95 100%)',
+          frameBg: 'rgba(24, 18, 58, 0.94)', hudBg: 'rgba(24, 18, 58, 0.78)',
+          textMain: '#f8fafc', textSub: '#e9d5ff', cardBg: 'rgba(49, 46, 129, 0.68)', cardBorder: 'rgba(244, 114, 182, 0.45)',
+          border: '#f472b6', accent: '#38bdf8', accentText: '#0f172a',
+          btnGrad: 'linear-gradient(135deg, #38bdf8, #f472b6)',
+          boardBg: '#120d36', cellEven: 'rgba(30, 27, 75, 0.58)', cellOdd: 'rgba(49, 46, 129, 0.58)',
+          blocks: ['#38bdf8', '#f472b6', '#a855f7', '#2dd4bf', '#facc15', '#818cf8'],
+          particleType: 'neon', relief: 'holo'
+        },
+        {
+          id: 'vip_plasma', name: 'VIP Plazma Fırtınası', cat: 'VIP Animasyon', emoji: '⚡', isVIP: true, soundProfile: 'cyber',
+          desc: 'Bloklar içinde titreşen elektrik arkları ve Tesla bobini kabartması',
+          coinCost: 2300, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #090d16 0%, #1d4ed8 100%)',
+          frameBg: 'rgba(9, 13, 28, 0.95)', hudBg: 'rgba(9, 13, 28, 0.8)',
+          textMain: '#eff6ff', textSub: '#93c5fd', cardBg: 'rgba(30, 58, 138, 0.65)', cardBorder: 'rgba(56, 189, 248, 0.5)',
+          border: '#38bdf8', accent: '#60a5fa', accentText: '#090d16',
+          btnGrad: 'linear-gradient(135deg, #2563eb, #06b6d4)',
+          boardBg: '#050814', cellEven: 'rgba(15, 23, 42, 0.58)', cellOdd: 'rgba(30, 58, 138, 0.52)',
+          blocks: ['#38bdf8', '#60a5fa', '#22d3ee', '#818cf8', '#a855f7', '#ffffff'],
+          particleType: 'sparks', relief: 'plasma'
+        },
+        {
+          id: 'vip_magma', name: 'VIP Erimiş Magma', cat: 'VIP Animasyon', emoji: '🌋', isVIP: true, soundProfile: 'heavy',
+          desc: 'Obsidyen bloklar arasında akan parlayan lav damarları ve krater kabartması',
+          coinCost: 2200, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #1c0505 0%, #7f1d1d 100%)',
+          frameBg: 'rgba(28, 5, 5, 0.95)', hudBg: 'rgba(28, 5, 5, 0.8)',
+          textMain: '#fef2f2', textSub: '#fca5a5', cardBg: 'rgba(69, 10, 10, 0.72)', cardBorder: 'rgba(249, 115, 22, 0.5)',
+          border: '#f97316', accent: '#fb923c', accentText: '#1c0505',
+          btnGrad: 'linear-gradient(135deg, #dc2626, #f59e0b)',
+          boardBg: '#120303', cellEven: 'rgba(40, 8, 8, 0.58)', cellOdd: 'rgba(69, 10, 10, 0.58)',
+          blocks: ['#ef4444', '#f97316', '#facc15', '#dc2626', '#fb923c', '#b91c1c'],
+          particleType: 'embers', relief: 'volcano_vip'
+        },
+        {
+          id: 'vip_galaxy', name: 'VIP Süpernova Bulutsusu', cat: 'VIP Animasyon', emoji: '🌠', isVIP: true, soundProfile: 'crystal',
+          desc: 'Dönen galaksi kolları ve blok içi parıldayan yıldız kümeleri',
+          coinCost: 2500, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #05020f 0%, #4c1d95 100%)',
+          frameBg: 'rgba(10, 4, 24, 0.95)', hudBg: 'rgba(10, 4, 24, 0.8)',
+          textMain: '#faf5ff', textSub: '#d8b4fe', cardBg: 'rgba(59, 7, 100, 0.65)', cardBorder: 'rgba(192, 132, 252, 0.5)',
+          border: '#c084fc', accent: '#e879f9', accentText: '#05020f',
+          btnGrad: 'linear-gradient(135deg, #9333ea, #ec4899)',
+          boardBg: '#060212', cellEven: 'rgba(24, 9, 48, 0.56)', cellOdd: 'rgba(46, 16, 87, 0.56)',
+          blocks: ['#c084fc', '#e879f9', '#818cf8', '#38bdf8', '#f472b6', '#facc15'],
+          particleType: 'stars', relief: 'galaxy_vip'
+        },
+        {
+          id: 'vip_matrix', name: 'VIP Dijital Matris', cat: 'VIP Animasyon', emoji: '📟', isVIP: true, soundProfile: 'cyber',
+          desc: 'Akan yeşil dijital kod yağmuru ve siber devre gözü kabartması',
+          coinCost: 2100, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #021208 0%, #064e3b 100%)',
+          frameBg: 'rgba(2, 18, 8, 0.95)', hudBg: 'rgba(2, 18, 8, 0.82)',
+          textMain: '#dcfce7', textSub: '#4ade80', cardBg: 'rgba(6, 78, 59, 0.62)', cardBorder: 'rgba(34, 197, 94, 0.5)',
+          border: '#22c55e', accent: '#4ade80', accentText: '#021208',
+          btnGrad: 'linear-gradient(135deg, #16a34a, #22c55e)',
+          boardBg: '#010a04', cellEven: 'rgba(5, 34, 16, 0.58)', cellOdd: 'rgba(6, 56, 28, 0.58)',
+          blocks: ['#22c55e', '#4ade80', '#10b981', '#84cc16', '#34d399', '#16a34a'],
+          particleType: 'pixels', relief: 'matrix'
+        },
+        {
+          id: 'vip_liquid', name: 'VIP Sıvı Altın', cat: 'VIP Animasyon', emoji: '🏆', isVIP: true, soundProfile: 'warm',
+          desc: 'Blokların üzerinden akan sıvı altın dalgası ve kraliyet arması',
+          coinCost: 2800, adCost: 5,
+          bgGrad: 'linear-gradient(160deg, #181205 0%, #451a03 100%)',
+          frameBg: 'rgba(20, 14, 4, 0.95)', hudBg: 'rgba(20, 14, 4, 0.82)',
+          textMain: '#fefce8', textSub: '#fde047', cardBg: 'rgba(69, 26, 3, 0.72)', cardBorder: 'rgba(250, 204, 21, 0.55)',
+          border: '#facc15', accent: '#facc15', accentText: '#181205',
+          btnGrad: 'linear-gradient(135deg, #ca8a04, #fde047)',
+          boardBg: '#0f0a02', cellEven: 'rgba(38, 26, 6, 0.58)', cellOdd: 'rgba(64, 42, 8, 0.58)',
+          blocks: ['#facc15', '#eab308', '#fef08a', '#f59e0b', '#fbbf24', '#d97706'],
+          particleType: 'gold', relief: 'crown'
+        },
+        {
+          id: 'vip_crystal', name: 'VIP Buz Kristali', cat: 'VIP Animasyon', emoji: '💠', isVIP: true, soundProfile: 'crystal',
+          desc: 'Işıl ışıl parlayan elmas yüzeyler ve kristal mandala kabartması',
+          coinCost: 2300, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #e0f2fe 0%, #7dd3fc 100%)',
+          frameBg: 'rgba(240, 249, 255, 0.95)', hudBg: 'rgba(224, 242, 254, 0.62)',
+          textMain: '#0c4a6e', textSub: '#0284c7', cardBg: 'rgba(255, 255, 255, 0.62)', cardBorder: 'rgba(14, 165, 233, 0.5)',
+          border: '#0ea5e9', accent: '#0284c7', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #0284c7, #2dd4bf)',
+          boardBg: '#e0f2fe', cellEven: 'rgba(186, 230, 253, 0.56)', cellOdd: 'rgba(125, 211, 252, 0.52)',
+          blocks: ['#ffffff', '#38bdf8', '#2dd4bf', '#818cf8', '#7dd3fc', '#0ea5e9'],
+          particleType: 'snow', relief: 'mandala'
+        },
+        {
+          id: 'vip_cyberwave', name: 'VIP Synthwave 80s', cat: 'VIP Animasyon', emoji: '🌆', isVIP: true, soundProfile: 'cyber',
+          desc: 'Neon tarama çizgili bloklar ve retro gün batımı güneş kabartması',
+          coinCost: 2400, adCost: 4,
+          bgGrad: 'linear-gradient(160deg, #2e1065 0%, #be185d 100%)',
+          frameBg: 'rgba(30, 10, 62, 0.94)', hudBg: 'rgba(30, 10, 62, 0.78)',
+          textMain: '#fdf2f8', textSub: '#f9a8d4', cardBg: 'rgba(88, 28, 135, 0.65)', cardBorder: 'rgba(244, 114, 182, 0.5)',
+          border: '#f472b6', accent: '#22d3ee', accentText: '#1e0a3e',
+          btnGrad: 'linear-gradient(135deg, #ec4899, #06b6d4)',
+          boardBg: '#190636', cellEven: 'rgba(59, 7, 100, 0.56)', cellOdd: 'rgba(88, 28, 135, 0.56)',
+          blocks: ['#22d3ee', '#f472b6', '#facc15', '#fb7185', '#a855f7', '#38bdf8'],
+          particleType: 'speed', relief: 'synthwave'
+        },
+        {
+          id: 'vip_sakura', name: 'VIP İmparatorluk Sakurası', cat: 'VIP Animasyon', emoji: '🏯', isVIP: true, soundProfile: 'crystal',
+          desc: 'Altın kenarlı uçuşan sakura blokları ve Japon tapınağı kabartması',
+          coinCost: 2600, adCost: 5,
+          bgGrad: 'linear-gradient(160deg, #fff1f2 0%, #f9a8d4 100%)',
+          frameBg: 'rgba(255, 245, 247, 0.95)', hudBg: 'rgba(255, 241, 242, 0.62)',
+          textMain: '#831843', textSub: '#be185d', cardBg: 'rgba(255, 255, 255, 0.64)', cardBorder: 'rgba(236, 72, 153, 0.5)',
+          border: '#ec4899', accent: '#db2777', accentText: '#ffffff',
+          btnGrad: 'linear-gradient(135deg, #be185d, #f59e0b)',
+          boardBg: '#ffe4e6', cellEven: 'rgba(252, 231, 243, 0.55)', cellOdd: 'rgba(251, 207, 232, 0.52)',
+          blocks: ['#ffffff', '#fbcfe8', '#f472b6', '#facc15', '#fb7185', '#f9a8d4'],
+          particleType: 'sakura', relief: 'pagoda'
+        }
+      ];
+
+      const SHAPES = [
+        [[0,0]],
+        [[0,0],[1,0]], [[0,0],[0,1]],
+        [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]],
+        [[0,0],[1,0],[2,0],[3,0]], [[0,0],[0,1],[0,2],[0,3]],
+        [[0,0],[1,0],[0,1],[1,1]],
+        [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+        [[0,0],[0,1],[1,1]], [[1,0],[1,1],[0,1]],
+        [[0,0],[1,0],[2,0],[0,1]], [[0,0],[1,0],[2,0],[2,1]],
+        [[0,0],[1,0],[2,0],[1,1]], [[0,0],[1,0],[1,1],[2,1]],
+        [[0,0],[1,0],[2,0],[3,0],[4,0]]
+      ];
+
+      const TOTAL_LEVELS = 500;
+      const REGIONS = [
+        'Neon Başlangıç', 'Sakura Vadisi', 'Karbon Pist', 'Titanyum Üssü', 'Gölge Tapınağı',
+        'Kozmik Geçit', 'Nitro Kanyon', 'Kristal Şehir', 'Efsane Arena', 'Büyük Şampiyona'
+      ];
+
+      const HANDCRAFTED_PATTERNS = {
+        1:  { title: 'İlk Patlatma', target: 160, grid: ['........','........','........','........','........','........','........','###..###'] },
+        2:  { title: 'Çifte Köprü', target: 2, grid: ['........','........','........','........','........','........','##....##','###..###'] },
+        3:  { title: 'İkiz Elmaslar', target: 2, grid: ['........','........','........','..G..G..','..#..#..','........','........','........'] },
+        4:  { title: 'Mini Çapraz', target: 220, grid: ['#....#','......','..##..','......','......','#....#'] },
+        5:  { title: 'Dinamit Tanıtımı', target: 3, grid: ['........','........','...##...','..#D.#..','..#..#..','...##...','........','........'] },
+        6:  { title: 'Kalp Deseni', target: 3, grid: ['........','.G#..#G.','####.###','########','.######.','..####..','...##...','...G....'] },
+        7:  { title: 'Yükselen Ok', target: 380, grid: ['...##...','..####..','.#.##.#.','...##...','...##...','...##...','........','........'] },
+        8:  { title: 'Buzul Kapısı', target: 3, grid: ['I....I','......','..##..','..##..','......','I....I'] },
+        9:  { title: 'Elmas Haçı', target: 4, grid: ['...G....','........','...#....','G.#.#.G.','...#....','........','...G....','........'] },
+        10: { title: 'Büyük Kale', target: 600, grid: ['##......##','#I......I#','..........','..........','....DD....','....DD....','..........','..........','#I......I#','##......##'] },
+        11: { title: 'Kelebek Kanadı', target: 480, grid: ['#......#','##....##','###..###','##....##','#......#','........','........','........'] },
+        12: { title: 'Buzlu Elmaslar', target: 3, grid: ['G....G','.#..#.','..II..','......','.#..#.','..G...'] },
+        13: { title: 'Zikzak Merdiven', target: 560, grid: ['##......','.##.....','..##....','...##...','....##..','.....##.','........','........'] },
+        14: { title: 'Patlayıcı Çerçeve', target: 3, grid: ['D......D','........','..####..','........','........','..####..','........','D......D'] },
+        15: { title: 'Elmas Tacı', target: 4, grid: ['.G....G.','.##..##.','########','..G..G..','........','........','........','........'] },
+        16: { title: 'Sıkı Kutu', target: 6, grid: ['#....#','..II..','......','......','..II..','#....#'] },
+        17: { title: 'Gülen Yüz', target: 680, grid: ['........','.#....#.','.#....#.','........','.#....#.','..####..','........','........'] },
+        18: { title: 'Altın Köprü', target: 4, grid: ['G......G','##....##','...DD...','........','........','...##...','##....##','G......G'] },
+        19: { title: 'Üçgen Kalkan', target: 760, grid: ['...##...','..#II#..','.#....#.','########','........','........','........','........'] },
+        20: { title: 'Yıldız Arenası', target: 900, grid: ['....##....','...#..#...','..#....#..','.#..GG..#.','#..#DD#..#','#..#DD#..#','.#..GG..#.','..#....#..','...#..#...','....##....'] },
+        21: { title: 'Sarmal Labirent', target: 4, grid: ['######..','....G#..','.##..#..','.#D..#..','.#..G...','.#.####.','........','...G..G.'] },
+        22: { title: 'Buzdan Kalp', target: 880, grid: ['........','.II..II.','I######I','I######I','.I####I.','..I##I..','...II...','........'] },
+        23: { title: 'Çifte Dinamit', target: 4, grid: ['..D..D..','........','########','........','........','########','........','..D..D..'] },
+        24: { title: 'Mini Elmas Odası', target: 3, grid: ['G.II.G','......','..DD..','......','.#..#.','..G...'] },
+        25: { title: 'Neon Şimşek', target: 1000, grid: ['....###.','...###..','..###...','.######.','...###..','..###...','.###....','........'] },
+        26: { title: 'İkiz Kuleler', target: 5, grid: ['I#....#I','I#....#I','I#.DD.#I','I#....#I','........','........','I#....#I','I#....#I'] },
+        27: { title: 'Elmas Çemberi', target: 6, grid: ['..G..G..','.I....I.','G..##..G','...DD...','...##...','.I....I.','..G..G..','........'] },
+        28: { title: 'Ağır Zırh', target: 1120, grid: ['II..II','I....I','..DD..','..DD..','I....I','II..II'] },
+        29: { title: 'Kraliyet Kapısı', target: 5, grid: ['I......I','I.####.I','I.#DD#.I','........','........','I.#..#.I','I.####.I','I......I'] },
+        30: { title: 'Büyük Final', target: 8, grid: ['II..GG..II','I..#..#..I','..#....#..','.#..DD..#.','G..I..I..G','G..I..I..G','.#..DD..#.','..#....#..','I..#..#..I','II..GG..II'] }
+      };
+
+      function getLevelData(lvlNum) {
+        const regIdx = Math.floor((lvlNum - 1) / 50);
+        const region = REGIONS[Math.min(regIdx, REGIONS.length - 1)];
+        const gridSize = (lvlNum % 10 === 0) ? 10 : (lvlNum % 4 === 0) ? 6 : 8;
+        const mod = lvlNum % 3;
+        const type = mod === 1 ? 'score' : mod === 2 ? 'lines' : 'gems';
+        const rewardCoins = 20 + Math.min(225, Math.floor(lvlNum * 0.75));
+        const preset = [], gems = [];
+
+        const hc = HANDCRAFTED_PATTERNS[lvlNum];
+        if (hc) {
+          hc.grid.forEach((rowStr, r) => {
+            for (let c = 0; c < rowStr.length; c++) {
+              const ch = rowStr[c];
+              if (ch === '#') preset.push({ r, c, hp: 1, dynamite: false });
+              else if (ch === 'I') preset.push({ r, c, hp: 2, dynamite: false });
+              else if (ch === 'D') preset.push({ r, c, hp: 1, dynamite: true });
+              else if (ch === 'G') gems.push({ r, c });
+            }
+          });
+          return { id: lvlNum, title: hc.title, handcrafted: true, region, gridSize, type, target: hc.target, rewardCoins, preset, gems };
+        }
+
+        let target = 220;
+        if (type === 'score') target = Math.min(20000, 200 + lvlNum * 36);
+        else if (type === 'lines') target = Math.min(36, 2 + Math.floor(lvlNum / 14));
+        else target = Math.min(16, 2 + Math.floor(lvlNum / 22));
+
+        let seed = lvlNum * 7919 + 19;
+        const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+
+        const obstacleCount = Math.min(Math.floor(gridSize * gridSize * 0.25), 2 + Math.floor(lvlNum / 18));
+        const used = new Set();
+        const mid = Math.floor(gridSize / 2);
+        for (let i = 0; i < obstacleCount; i++) {
+          const r = Math.floor(rand() * gridSize), c = Math.floor(rand() * gridSize), k = `${r},${c}`;
+          if (Math.abs(r - mid) <= 1 && Math.abs(c - mid) <= 1) continue;
+          if (!used.has(k)) {
+            used.add(k);
+            const hp = (lvlNum >= 8 && rand() < 0.35) ? 2 : 1;
+            const dynamite = (lvlNum >= 5 && hp === 1 && rand() < 0.25);
+            preset.push({ r, c, hp, dynamite });
+          }
+        }
+        if (type === 'gems') {
+          for (let i = 0; i < target; i++) {
+            const r = Math.floor(rand() * gridSize), c = Math.floor(rand() * gridSize), k = `${r},${c}`;
+            if (!used.has(k)) { used.add(k); gems.push({ r, c }); }
+          }
+        }
+        return { id: lvlNum, title: null, handcrafted: false, region, gridSize, type, target, rewardCoins, preset, gems };
+      }
+
+      // --- State ---
+      let mode = 'adventure';
+      let gridSize = 8;
+      let board = [];
+      let tray = [null, null, null];
+      let holdSlot = null;
+      let holdUsesLeft = 2;
+      let undoSnapshot = null;
+
+      let score = 0;
+      let highScore = 0;
+      let coins = 120;
+      let combo = 0;
+      let feverMoves = 0;
+      let adsRemoved = false;
+      let streakDay = 0;
+      let streakLastDate = '';
+      let bestCombo = 0;
+      let allClears = 0;
+      let trophies = 0;
+      let cellScales = {};
+      let floatingTexts = [];
+      let blitzTimeLeft = 90;
+      let blitzBest = 0;
+      let bombBest = 0;
+      let bombMoveCounter = 0;
+      let dailyCompletedDate = '';
+
+      let isOnboarded = false;
+      let currentLevelNum = 1;
+      let maxUnlockedLevel = 1;
+      let completedLevels = {};
+      let linesClearedInLevel = 0;
+      let gemsCollectedInLevel = 0;
+      let levelWon = false;
+      let lastWinReward = 0;
+      let activeRegionTab = 0;
+      let levelsCompletedSinceAd = 0;
+
+      let unlockedThemes = { cyber: true };
+      let themeAdProgress = {};
+      let activeThemeId = 'cyber';
+      let activeThemeCat = 'Tümü';
+      let viewMode = 'splash';
+      let muted = false;
+      let musicMuted = false;
+      let gfxQuality = 'high';
+      let animQuality = 'full';
+      let hapticEnabled = true;
+      let resetArmed = false;
+      let pendingParticles = [];
+      let musicTimer = null;
+      let musicStep = 0;
+      let activeShopTab = 'themes';
+      let boosters = { undo: 0, reroll: 0, laser: 0, bomb: 0 };
+      let dailyBoosterDate = '';
+      let shakeTime = 0;
+
+      let dragging = null;
+      const particles = [];
+      const bgParticles = [];
+
+      // DOM
+      const bgCanvas = document.getElementById('bgCanvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      const puzzleCanvas = document.getElementById('puzzleCanvas');
+      const pCtx = puzzleCanvas.getContext('2d');
+      const topHudEl = document.getElementById('top-hud');
+
+      const splashViewEl = document.getElementById('splash-view');
+      const splashTitleEl = document.getElementById('splash-title');
+      const splashThemeChipEl = document.getElementById('splash-theme-chip');
+      const homeViewEl = document.getElementById('home-view');
+      const puzzleViewEl = document.getElementById('puzzle-view');
+      const levelsViewEl = document.getElementById('levels-view');
+      const themesViewEl = document.getElementById('themes-view');
+
+      const scoreValEl = document.getElementById('score-val');
+      const highScoreValEl = document.getElementById('high-score-val');
+      const coinsValEl = document.getElementById('coins-val');
+      const levelBadgeEl = document.getElementById('level-badge');
+      const levelProgFillEl = document.getElementById('level-prog-fill');
+      const levelGoalTxtEl = document.getElementById('level-goal-txt');
+      const levelBarWrapEl = document.getElementById('level-bar-wrap');
+      const calloutToast = document.getElementById('callout-toast');
+      const homeLvlTag = document.getElementById('home-lvl-tag');
+      const homeBestTag = document.getElementById('home-best-tag');
+
+      const btnUndo = document.getElementById('btn-undo');
+      const btnReroll = document.getElementById('btn-reroll');
+      const btnLaser = document.getElementById('btn-laser');
+      const btnBomb = document.getElementById('btn-bomb');
+      
+      const regionTabsEl = document.getElementById('region-tabs');
+      const levelsGridEl = document.getElementById('levels-grid');
+      const themesFilterEl = document.getElementById('themes-filter');
+      const themesListEl = document.getElementById('themes-list');
+
+      const levelWinModal = document.getElementById('levelwin-modal');
+      const winSubtitleEl = document.getElementById('win-subtitle');
+      const winScoreEl = document.getElementById('win-score');
+      const winCoinsEl = document.getElementById('win-coins');
+      const btnDoubleAd = document.getElementById('btn-double-ad');
+      const btnNextLevel = document.getElementById('btn-next-level');
+
+      const gameOverModal = document.getElementById('gameover-modal');
+      const finalScoreEl = document.getElementById('final-score');
+      const finalHighEl = document.getElementById('final-high');
+
+      const adModal = document.getElementById('ad-modal');
+      const adTypeBadge = document.getElementById('ad-type-badge');
+      const adTitle = document.getElementById('ad-title');
+      const adDesc = document.getElementById('ad-desc');
+      const adTimerEl = document.getElementById('ad-timer');
+      const btnAdClaim = document.getElementById('btn-ad-claim');
+
+      // --- Web Audio & Haptics ---
+      let audioCtx = null;
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        startAmbientMusic();
+      }
+      function startAmbientMusic() {
+        if (musicTimer) return;
+        const chords = [261.63, 329.63, 392.0, 493.88, 293.66, 349.23, 440.0, 523.25];
+        musicTimer = setInterval(() => {
+          if (musicMuted || !audioCtx || audioCtx.state !== 'running') return;
+          const note = chords[musicStep % chords.length];
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note * 0.5, audioCtx.currentTime);
+          g.gain.setValueAtTime(0.028, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.85);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.9);
+          musicStep++;
+        }, 950);
+      }
+      function haptic(ms) {
+        if (!hapticEnabled) return;
+        try {
+          const capHaptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+          if (capHaptics) {
+            const style = Array.isArray(ms) ? 'HEAVY' : (ms >= 25 ? 'MEDIUM' : 'LIGHT');
+            capHaptics.impact({ style }).catch(() => {});
+            return;
+          }
+          if (navigator.vibrate) navigator.vibrate(ms);
+        } catch (_) {}
+      }
+      function playTone(freq, dur, type = 'sine', vol = 0.14, slide = null) {
+        if (muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slide), now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur);
+      }
+
+      function getThemeSoundType() {
+        const th = getTheme();
+        if (th.soundProfile === 'cyber' || th.cat === 'Araba') return 'sawtooth';
+        if (th.soundProfile === 'crystal' || th.id === 'sakura') return 'sine';
+        if (th.soundProfile === 'heavy') return 'square';
+        return 'triangle';
+      }
+      function themeHaptic(kind, comboVal = 1) {
+        if (!hapticEnabled) return;
+        const th = getTheme();
+        if (kind === 'place') {
+          haptic(th.isVIP ? [10, 15, 10] : 12);
+        } else if (kind === 'clear') {
+          if (comboVal >= 3) haptic([25, 20, 35, 20, 50]);
+          else if (th.isVIP) haptic([18, 22, 30]);
+          else haptic(28);
+        } else if (kind === 'win') {
+          haptic([30, 30, 40, 30, 60]);
+        }
+      }
+      const sfx = {
+        pick: () => {
+          const t = getThemeSoundType();
+          playTone(t === 'sine' ? 520 : 390, 0.06, t, 0.09, t === 'sine' ? 660 : 490);
+        },
+        place: () => {
+          const t = getThemeSoundType();
+          playTone(t === 'sawtooth' ? 180 : 240, 0.09, t, 0.14, 130);
+          themeHaptic('place');
+        },
+        clear: (c) => {
+          const t = getThemeSoundType();
+          const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
+          const note = scale[Math.min(scale.length - 1, Math.max(0, c - 1))];
+          playTone(note, 0.16, t, 0.14);
+          setTimeout(() => playTone(note * 1.25, 0.22, 'sine', 0.13), 70);
+          if (getTheme().isVIP) setTimeout(() => playTone(note * 1.5, 0.18, 'sine', 0.09), 130);
+          themeHaptic('clear', c);
+        },
+        win: () => {
+          const t = getThemeSoundType();
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, t, 0.14), i * 90));
+          themeHaptic('win');
+        },
+        coin: () => { playTone(880, 0.08, 'sine', 0.12); setTimeout(() => playTone(1174, 0.12, 'sine', 0.12), 65); },
+        gameover: () => playTone(220, 0.45, 'sawtooth', 0.15, 75)
+      };
+
+      const ADMOB_TEST_IDS = {
+        android: {
+          banner: 'ca-app-pub-3940256099942544/6300978111',
+          interstitial: 'ca-app-pub-3940256099942544/1033173712',
+          rewarded: 'ca-app-pub-3940256099942544/5224354917'
+        },
+        ios: {
+          banner: 'ca-app-pub-3940256099942544/2934735716',
+          interstitial: 'ca-app-pub-3940256099942544/4411468910',
+          rewarded: 'ca-app-pub-3940256099942544/1712485313'
+        }
+      };
+
+      const AdManager = {
+        activeTimer: null,
+        nativeReady: false,
+        cordovaReady: false,
+        cordovaBanner: null,
+        getPlugin() {
+          return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+        },
+        getCordovaAdMob() {
+          return window.admob && window.admob.BannerAd ? window.admob : null;
+        },
+        getPlatformIds() {
+          const isIOS = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') || /iPad|iPhone|iPod/.test(navigator.userAgent);
+          return ADMOB_TEST_IDS[isIOS ? 'ios' : 'android'];
+        },
+        async initNative() {
+          const admob = this.getPlugin();
+          if (admob && !this.nativeReady) {
+            try {
+              await admob.initialize({ initializeForTesting: true });
+              this.nativeReady = true;
+              if (!adsRemoved) {
+                const ids = this.getPlatformIds();
+                await admob.showBanner({ adId: ids.banner, adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: true });
+                const ab = document.getElementById('admob-banner');
+                if (ab) ab.style.display = 'none';
+              }
+              return;
+            } catch (_) {}
+          }
+          const cdvAd = this.getCordovaAdMob();
+          if (cdvAd && !this.cordovaReady) {
+            try {
+              if (cdvAd.start) await cdvAd.start();
+              this.cordovaReady = true;
+              if (!adsRemoved) {
+                const ids = this.getPlatformIds();
+                this.cordovaBanner = new cdvAd.BannerAd({ adUnitId: ids.banner });
+                await this.cordovaBanner.show();
+                const ab = document.getElementById('admob-banner');
+                if (ab) ab.style.display = 'none';
+              }
+            } catch (_) {}
+          }
+        },
+        async showRewarded(title, desc, seconds, onReward) {
+          const admob = this.getPlugin();
+          if (admob && this.nativeReady) {
+            try {
+              const ids = this.getPlatformIds();
+              await admob.prepareRewardVideoAd({ adId: ids.rewarded, isTesting: true });
+              const res = await admob.showRewardVideoAd();
+              if (res && res.amount !== undefined) { onReward(); return; }
+            } catch (_) {}
+          }
+          const cdvAd = this.getCordovaAdMob();
+          if (cdvAd && this.cordovaReady) {
+            try {
+              const ids = this.getPlatformIds();
+              const rewarded = new cdvAd.RewardedAd({ adUnitId: ids.rewarded });
+              let earned = false;
+              rewarded.on('reward', () => { earned = true; });
+              rewarded.on('dismiss', () => { if (earned) onReward(); });
+              await rewarded.load();
+              await rewarded.show();
+              return;
+            } catch (_) {}
+          }
+          adTypeBadge.textContent = 'REWARDED AD · ADMOB TASLAĞI';
+          adTitle.textContent = title;
+          adDesc.textContent = desc;
+          let left = seconds;
+          adTimerEl.textContent = left;
+          btnAdClaim.disabled = true;
+          btnAdClaim.textContent = `Ödül İçin Bekle (${left}s)`;
+          adModal.style.display = 'flex';
+          clearInterval(this.activeTimer);
+          this.activeTimer = setInterval(() => {
+            left--;
+            adTimerEl.textContent = left;
+            if (left <= 0) {
+              clearInterval(this.activeTimer);
+              btnAdClaim.disabled = false;
+              btnAdClaim.textContent = 'ÖDÜLÜ AL ✓';
+              btnAdClaim.onclick = () => { adModal.style.display = 'none'; onReward(); };
+            } else {
+              btnAdClaim.textContent = `Ödül İçin Bekle (${left}s)`;
+            }
+          }, 1000);
+        },
+        async showInterstitial(onClose) {
+          const admob = this.getPlugin();
+          if (admob && this.nativeReady) {
+            try {
+              const ids = this.getPlatformIds();
+              await admob.prepareInterstitial({ adId: ids.interstitial, isTesting: true });
+              await admob.showInterstitial();
+              if (onClose) onClose();
+              return;
+            } catch (_) {}
+          }
+          const cdvAd = this.getCordovaAdMob();
+          if (cdvAd && this.cordovaReady) {
+            try {
+              const ids = this.getPlatformIds();
+              const inter = new cdvAd.InterstitialAd({ adUnitId: ids.interstitial });
+              inter.on('dismiss', () => { if (onClose) onClose(); });
+              await inter.load();
+              await inter.show();
+              return;
+            } catch (_) {}
+          }
+          adTypeBadge.textContent = 'INTERSTITIAL AD · GEÇİŞ REKLAMI';
+          adTitle.textContent = 'Kısa Reklam Arası';
+          adDesc.textContent = 'Her 3 bölümde bir gösterilen AdMob geçiş reklamı simülasyonu.';
+          let left = 3;
+          adTimerEl.textContent = left;
+          btnAdClaim.disabled = true;
+          btnAdClaim.textContent = `Kapat (${left}s)`;
+          adModal.style.display = 'flex';
+          clearInterval(this.activeTimer);
+          this.activeTimer = setInterval(() => {
+            left--;
+            adTimerEl.textContent = left;
+            if (left <= 0) {
+              clearInterval(this.activeTimer);
+              btnAdClaim.disabled = false;
+              btnAdClaim.textContent = 'REKLAMI KAPAT ✕';
+              btnAdClaim.onclick = () => { adModal.style.display = 'none'; if (onClose) onClose(); };
+            } else {
+              btnAdClaim.textContent = `Kapat (${left}s)`;
+            }
+          }, 1000);
+        }
+      };
+
+      function loadSave() {
+        try {
+          highScore = parseInt(localStorage.getItem('pbp_high') || '0', 10) || 0;
+          coins = parseInt(localStorage.getItem('pbp_coins') || '120', 10);
+          if (isNaN(coins)) coins = 120;
+          maxUnlockedLevel = Math.max(1, parseInt(localStorage.getItem('pbp_maxlvl') || '1', 10) || 1);
+          currentLevelNum = Math.min(maxUnlockedLevel, TOTAL_LEVELS);
+          const comp = localStorage.getItem('pbp_comp');
+          if (comp) completedLevels = JSON.parse(comp) || {};
+          const ut = localStorage.getItem('pbp_themes');
+          if (ut) unlockedThemes = { cyber: true, ...JSON.parse(ut) };
+          const tap = localStorage.getItem('pbp_adprog');
+          if (tap) themeAdProgress = JSON.parse(tap) || {};
+          const at = localStorage.getItem('pbp_active_theme');
+          if (at && THEMES.some(t => t.id === at)) activeThemeId = at;
+          isOnboarded = localStorage.getItem('pbp_onboarded') === '1';
+          adsRemoved = localStorage.getItem('pbp_noads') === '1';
+          streakDay = parseInt(localStorage.getItem('pbp_streak_day') || '0', 10) || 0;
+          streakLastDate = localStorage.getItem('pbp_streak_date') || '';
+          bestCombo = parseInt(localStorage.getItem('pbp_bestcombo') || '0', 10) || 0;
+          allClears = parseInt(localStorage.getItem('pbp_allclears') || '0', 10) || 0;
+          trophies = parseInt(localStorage.getItem('pbp_trophies') || '0', 10) || 0;
+          gfxQuality = localStorage.getItem('pbp_gfx') || 'high';
+          animQuality = localStorage.getItem('pbp_anim') || 'full';
+          muted = localStorage.getItem('pbp_muted') === '1';
+          musicMuted = localStorage.getItem('pbp_music_muted') === '1';
+          hapticEnabled = localStorage.getItem('pbp_vib') !== '0';
+          const bStr = localStorage.getItem('pbp_boosters');
+          if (bStr) boosters = { ...boosters, ...JSON.parse(bStr) };
+          dailyBoosterDate = localStorage.getItem('pbp_daily_booster') || '';
+          blitzBest = parseInt(localStorage.getItem('pbp_blitz_best') || '0', 10) || 0;
+          bombBest = parseInt(localStorage.getItem('pbp_bomb_best') || '0', 10) || 0;
+          dailyCompletedDate = localStorage.getItem('pbp_daily_done') || '';
+        } catch (_) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem('pbp_high', String(highScore));
+          localStorage.setItem('pbp_coins', String(coins));
+          localStorage.setItem('pbp_maxlvl', String(maxUnlockedLevel));
+          localStorage.setItem('pbp_comp', JSON.stringify(completedLevels));
+          localStorage.setItem('pbp_themes', JSON.stringify(unlockedThemes));
+          localStorage.setItem('pbp_adprog', JSON.stringify(themeAdProgress));
+          localStorage.setItem('pbp_active_theme', activeThemeId);
+          localStorage.setItem('pbp_onboarded', isOnboarded ? '1' : '0');
+          localStorage.setItem('pbp_noads', adsRemoved ? '1' : '0');
+          localStorage.setItem('pbp_streak_day', String(streakDay));
+          localStorage.setItem('pbp_streak_date', streakLastDate);
+          localStorage.setItem('pbp_bestcombo', String(bestCombo));
+          localStorage.setItem('pbp_allclears', String(allClears));
+          localStorage.setItem('pbp_trophies', String(trophies));
+          localStorage.setItem('pbp_gfx', gfxQuality);
+          localStorage.setItem('pbp_anim', animQuality);
+          localStorage.setItem('pbp_muted', muted ? '1' : '0');
+          localStorage.setItem('pbp_music_muted', musicMuted ? '1' : '0');
+          localStorage.setItem('pbp_vib', hapticEnabled ? '1' : '0');
+          localStorage.setItem('pbp_boosters', JSON.stringify(boosters));
+          localStorage.setItem('pbp_daily_booster', dailyBoosterDate);
+          localStorage.setItem('pbp_blitz_best', String(blitzBest));
+          localStorage.setItem('pbp_bomb_best', String(bombBest));
+          localStorage.setItem('pbp_daily_done', dailyCompletedDate);
+        } catch (_) {}
+      }
+
+      function getTheme() { return THEMES.find(t => t.id === activeThemeId) || THEMES[0]; }
+
+      function applyThemeCSS() {
+        const th = getTheme();
+        const r = document.documentElement.style;
+        r.setProperty('--bg-grad', th.bgGrad);
+        r.setProperty('--frame-bg', th.frameBg);
+        r.setProperty('--hud-bg', th.hudBg);
+        r.setProperty('--text-main', th.textMain);
+        r.setProperty('--text-sub', th.textSub);
+        r.setProperty('--card-bg', th.cardBg);
+        r.setProperty('--card-border', th.cardBorder);
+        r.setProperty('--frame-border', th.border);
+        r.setProperty('--accent', th.accent);
+        r.setProperty('--accent-text', th.accentText);
+        r.setProperty('--btn-grad', th.btnGrad);
+        splashThemeChipEl.textContent = `${th.emoji} Aktif Tema: ${th.name}`;
+        initBgParticles();
+      }
+
+      // --- Theme-Adaptive Animated Background (Plus Splash Animated Watermark) ---
+      let animTick = 0;
+      function initBgParticles() {
+        bgParticles.length = 0;
+        for (let i = 0; i < 32; i++) {
+          bgParticles.push({
+            x: Math.random() * 500, y: Math.random() * 900,
+            vx: (Math.random() - 0.5) * 0.9, vy: 0.5 + Math.random() * 1.5,
+            size: 2.5 + Math.random() * 4.5, rot: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function renderBgParticles(dt = 1) {
+        if (animQuality === 'off') { bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height); return; }
+        animTick += 0.02 * dt;
+        const w = bgCanvas.width, h = bgCanvas.height;
+        bgCtx.clearRect(0, 0, w, h);
+        const th = getTheme();
+
+        // On Splash Screen, draw animated oversized theme-styled game name watermark in background!
+        if (viewMode === 'splash') {
+          bgCtx.save();
+          bgCtx.translate(w / 2, h * 0.25 + Math.sin(animTick) * 6);
+          bgCtx.rotate(Math.sin(animTick * 0.5) * 0.03);
+          bgCtx.font = '800 54px Fredoka, sans-serif';
+          bgCtx.textAlign = 'center';
+          bgCtx.fillStyle = th.accent;
+          bgCtx.globalAlpha = 0.14;
+          bgCtx.fillText('PRISM BLAST', 0, 0);
+          bgCtx.font = '700 22px Inter, sans-serif';
+          bgCtx.fillText(th.name.toUpperCase(), 0, 34);
+          bgCtx.restore();
+        }
+
+        bgParticles.forEach(p => {
+          p.x += p.vx * dt;
+          p.y += (th.particleType === 'embers' ? -p.vy : p.vy) * dt;
+          p.rot += 0.02 * dt;
+          if (p.y > h + 10) p.y = -10;
+          if (p.y < -10) p.y = h + 10;
+          if (p.x > w + 10) p.x = -10;
+          if (p.x < -10) p.x = w + 10;
+
+          bgCtx.save();
+          bgCtx.translate(p.x, p.y);
+          bgCtx.rotate(p.rot);
+          if (th.particleType === 'sakura') {
+            bgCtx.fillStyle = 'rgba(244, 114, 182, 0.75)';
+            bgCtx.beginPath(); bgCtx.ellipse(0, 0, p.size * 1.5, p.size * 0.75, 0, 0, Math.PI * 2); bgCtx.fill();
+          } else if (th.particleType === 'hearts') {
+            bgCtx.fillStyle = 'rgba(244, 63, 94, 0.65)';
+            bgCtx.font = `${Math.floor(p.size * 2.5)}px sans-serif`;
+            bgCtx.fillText('❤', 0, 0);
+          } else if (th.particleType === 'snow') {
+            bgCtx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            bgCtx.beginPath(); bgCtx.arc(0, 0, p.size * 0.85, 0, Math.PI * 2); bgCtx.fill();
+          } else if (th.particleType === 'bubbles') {
+            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+            bgCtx.lineWidth = 1.5;
+            bgCtx.beginPath(); bgCtx.arc(0, 0, p.size * 1.1, 0, Math.PI * 2); bgCtx.stroke();
+          } else if (th.particleType === 'gold') {
+            bgCtx.fillStyle = 'rgba(250, 204, 21, 0.7)';
+            bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          } else if (th.particleType === 'pixels') {
+            bgCtx.fillStyle = 'rgba(74, 222, 128, 0.65)';
+            bgCtx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
+          } else if (th.particleType === 'speed') {
+            bgCtx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+            bgCtx.fillRect(0, 0, 2, p.size * 7);
+          } else if (th.particleType === 'embers') {
+            bgCtx.fillStyle = 'rgba(239, 68, 68, 0.7)';
+            bgCtx.beginPath(); bgCtx.arc(0, 0, p.size * 0.75, 0, Math.PI * 2); bgCtx.fill();
+          } else {
+            bgCtx.fillStyle = th.accent + '66';
+            bgCtx.beginPath(); bgCtx.arc(0, 0, p.size * 0.75, 0, Math.PI * 2); bgCtx.fill();
+          }
+          bgCtx.restore();
+        });
+      }
+
+      // --- Board Background Relief / Kabartma Artwork per Theme ---
+      function drawBoardRelief(ctx, bx, by, bSize, th) {
+        const t = animQuality === 'off' ? 0 : (animQuality === 'reduced' ? animTick * 0.35 : animTick);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bSize, bSize, 10);
+        ctx.clip();
+
+        const cx = bx + bSize / 2, cy = by + bSize / 2;
+
+        if (th.relief === 'sakura' || th.relief === 'pagoda') {
+          ctx.strokeStyle = 'rgba(157, 23, 77, 0.42)';
+          ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bx - 10, by + bSize * 0.62);
+          ctx.quadraticCurveTo(bx + bSize * 0.35, by + bSize * 0.55 + Math.sin(t * 0.8) * 4, bx + bSize * 0.85, by + bSize * 0.18);
+          ctx.stroke();
+
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(bx + bSize * 0.38, by + bSize * 0.52);
+          ctx.quadraticCurveTo(bx + bSize * 0.55, by + bSize * 0.7, bx + bSize * 0.82, by + bSize * 0.72 + Math.cos(t * 0.9) * 3);
+          ctx.stroke();
+
+          const spots = [[0.25,0.68],[0.45,0.48],[0.68,0.3],[0.82,0.18],[0.62,0.68],[0.78,0.72]];
+          spots.forEach(([fx, fy], idx) => {
+            const sx = bx + bSize * fx, sy = by + bSize * fy;
+            const rot = t * 0.35 + idx;
+            for (let a = 0; a < 5; a++) {
+              ctx.fillStyle = a % 2 === 0 ? 'rgba(244, 114, 182, 0.4)' : 'rgba(255, 255, 255, 0.6)';
+              ctx.beginPath();
+              ctx.ellipse(sx + Math.cos(rot + a * 1.25) * 10, sy + Math.sin(rot + a * 1.25) * 10, 8, 5, rot + a * 1.25, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        } else if (th.relief === 'cyber') {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)'; ctx.lineWidth = 2;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
+          ctx.beginPath(); ctx.arc(0, 0, bSize * 0.34, 0, Math.PI * 1.6); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, bSize * 0.22, Math.PI * 0.4, Math.PI * 1.9); ctx.stroke();
+          ctx.restore();
+          const scanY = by + ((t * 36) % bSize);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(bx, scanY); ctx.lineTo(bx + bSize, scanY); ctx.stroke();
+        } else if (th.relief === 'ninja') {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+          ctx.beginPath(); ctx.arc(cx, cy, bSize * (0.3 + Math.sin(t * 1.4) * 0.02), 0, Math.PI * 2); ctx.fill();
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.6);
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.25)'; ctx.lineWidth = 3;
+          for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bSize * 0.28, bSize * 0.08); ctx.stroke();
+          }
+          ctx.restore();
+        } else if (th.relief === 'shield') {
+          for (let r = 0.18; r <= 0.4; r += 0.1) {
+            const pulse = r + Math.sin(t * 1.6 - r * 8) * 0.015;
+            ctx.strokeStyle = 'rgba(96, 165, 250, 0.24)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(cx, cy, bSize * pulse, 0, Math.PI * 2); ctx.stroke();
+          }
+        } else if (th.relief === 'cosmic' || th.relief === 'galaxy_vip') {
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.18);
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(0, 0, bSize * 0.42, bSize * 0.14, -0.35, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.beginPath(); ctx.arc(Math.cos(t) * bSize * 0.34, Math.sin(t) * bSize * 0.14, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (th.relief === 'racing') {
+          const offset = (t * 28) % (bSize / 4);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              if ((r + c) % 2 === 0) ctx.fillRect(bx + c * (bSize / 8), by + r * (bSize / 8), bSize / 8, bSize / 8);
+            }
+          }
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.22)'; ctx.lineWidth = 3;
+          for (let i = -1; i < 4; i++) {
+            const sx = bx + i * (bSize * 0.35) + offset;
+            ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx - 40, by + bSize); ctx.stroke();
+          }
+        } else if (th.relief === 'hearts') {
+          const sc = 1 + Math.sin(t * 2.5) * 0.06;
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.24)';
+          ctx.font = `${Math.floor(bSize * 0.52)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('💖', 0, 0);
+          ctx.restore();
+        } else if (th.relief === 'wave') {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)'; ctx.lineWidth = 6;
+          for (let y = 0.25; y <= 0.75; y += 0.25) {
+            const ph = Math.sin(t * 1.5 + y * 6) * 0.08;
+            ctx.beginPath();
+            ctx.moveTo(bx, by + bSize * y);
+            ctx.quadraticCurveTo(bx + bSize * 0.25, by + bSize * (y - 0.1 + ph), cx, by + bSize * y);
+            ctx.quadraticCurveTo(bx + bSize * 0.75, by + bSize * (y + 0.1 - ph), bx + bSize, by + bSize * y);
+            ctx.stroke();
+          }
+        } else if (th.relief === 'aurora') {
+          const ag = ctx.createLinearGradient(bx, by, bx + bSize, by + bSize);
+          ag.addColorStop(0, 'rgba(52, 211, 153, 0.34)');
+          ag.addColorStop(0.5, 'rgba(139, 92, 246, 0.34)');
+          ag.addColorStop(1, 'rgba(56, 189, 248, 0.34)');
+          ctx.strokeStyle = ag; ctx.lineWidth = 14;
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(bx, by + bSize * (0.25 + i * 0.25));
+            ctx.bezierCurveTo(bx + bSize * 0.33, by + bSize * (0.1 + Math.sin(t + i) * 0.12), bx + bSize * 0.66, by + bSize * (0.6 - Math.cos(t + i) * 0.12), bx + bSize, by + bSize * (0.3 + i * 0.2));
+            ctx.stroke();
+          }
+        } else if (th.relief === 'holo' || th.relief === 'mandala') {
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.34)'; ctx.lineWidth = 3;
+          for (let i = 0; i < 6; i++) {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.28 + (i * Math.PI) / 3);
+            ctx.strokeRect(-bSize * 0.22, -bSize * 0.22, bSize * 0.44, bSize * 0.44);
+            ctx.restore();
+          }
+        } else if (th.relief === 'plasma') {
+          ctx.strokeStyle = 'rgba(96, 165, 250, 0.42)'; ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(bx + bSize * 0.1, cy);
+          ctx.lineTo(bx + bSize * 0.35, cy + Math.sin(t * 4) * bSize * 0.18);
+          ctx.lineTo(bx + bSize * 0.65, cy + Math.cos(t * 4) * bSize * 0.18);
+          ctx.lineTo(bx + bSize * 0.9, cy);
+          ctx.stroke();
+        } else if (th.relief === 'volcano_vip' || th.relief === 'pyramid') {
+          ctx.fillStyle = th.relief === 'volcano_vip' ? 'rgba(249, 115, 22, 0.32)' : 'rgba(251, 191, 36, 0.2)';
+          ctx.beginPath(); ctx.moveTo(cx, by + bSize * 0.22); ctx.lineTo(bx + bSize * 0.86, by + bSize * 0.85); ctx.lineTo(bx + bSize * 0.14, by + bSize * 0.85); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.24)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, by + bSize * 0.22, 10 + Math.sin(t * 2) * 4, 0, Math.PI * 2); ctx.stroke();
+        } else if (th.relief === 'snowflake' || th.relief === 'pine' || th.relief === 'pumpkin' || th.relief === 'crown' || th.relief === 'candy') {
+          const icon = th.relief === 'snowflake' ? '❄️' : th.relief === 'pine' ? '🎄' : th.relief === 'pumpkin' ? '🎃' : th.relief === 'crown' ? '👑' : '🍭';
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(t * 0.9) * 0.12);
+          ctx.globalAlpha = 0.24 + Math.sin(t * 1.5) * 0.06;
+          ctx.font = `${Math.floor(bSize * 0.5)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(icon, 0, 0);
+          ctx.restore();
+        } else {
+          // Animated sacred-geometry prism mandala for all remaining themes
+          ctx.strokeStyle = th.accent || 'rgba(255,255,255,0.2)';
+          ctx.globalAlpha = 0.18;
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 4; i++) {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.22 + (i * Math.PI) / 4);
+            ctx.strokeRect(-bSize * 0.2, -bSize * 0.2, bSize * 0.4, bSize * 0.4);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawBoardOrnaments(ctx, bx, by, bSize, th) {
+        const t = animQuality === 'off' ? 0 : (animQuality === 'reduced' ? animTick * 0.35 : animTick);
+        const corners = [[bx - 7, by - 7, 1, 1], [bx + bSize + 7, by - 7, -1, 1], [bx - 7, by + bSize + 7, 1, -1], [bx + bSize + 7, by + bSize + 7, -1, -1]];
+        ctx.save();
+        const glow = feverMoves > 0 ? '#f59e0b' : (th.accent || th.border);
+        ctx.strokeStyle = glow;
+        ctx.fillStyle = glow;
+        ctx.lineWidth = 2.5;
+        corners.forEach(([cx, cy, sx, sy], i) => {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + sy * 18);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx + sx * 18, cy);
+          ctx.stroke();
+          const pulse = 3 + Math.sin(t * 2.5 + i) * 1.2;
+          ctx.beginPath();
+          ctx.arc(cx + sx * 4, cy + sy * 4, pulse, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      // --- Puzzle Engine ---
+      function startPuzzle(selectedMode, lvlNum = currentLevelNum) {
+        mode = selectedMode;
+        score = 0; combo = 0; feverMoves = 0;
+        linesClearedInLevel = 0; gemsCollectedInLevel = 0;
+        holdSlot = null; holdUsesLeft = 2; undoSnapshot = null; cellScales = {}; pendingParticles = [];
+        levelWon = false;
+        levelWinModal.style.display = 'none';
+        gameOverModal.style.display = 'none';
+
+        floatingTexts = [];
+        if (mode === 'adventure') {
+          currentLevelNum = Math.max(1, Math.min(TOTAL_LEVELS, lvlNum));
+          const lvl = getLevelData(currentLevelNum);
+          gridSize = lvl.gridSize;
+          board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+          lvl.preset.forEach(p => { board[p.r][p.c] = { color: p.dynamite ? '#dc2626' : p.hp === 2 ? '#7dd3fc' : '#64748b', hp: p.hp, gem: false, dynamite: !!p.dynamite }; });
+          lvl.gems.forEach(g => { board[g.r][g.c] = { color: '#10b981', hp: 1, gem: true }; });
+        } else if (mode === 'blitz') {
+          gridSize = 8;
+          blitzTimeLeft = 90;
+          board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+        } else if (mode === 'daily') {
+          gridSize = 8;
+          board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+          const dStr = new Date().toISOString().slice(0, 10);
+          let dSeed = 0;
+          for (let i = 0; i < dStr.length; i++) dSeed = (dSeed * 31 + dStr.charCodeAt(i)) % 1000000;
+          const dRand = () => { dSeed = (dSeed * 1664525 + 1013904223) % 4294967296; return dSeed / 4294967296; };
+          const used = new Set();
+          for (let i = 0; i < 10; i++) {
+            const r = Math.floor(dRand() * 8), c = Math.floor(dRand() * 8), k = `${r},${c}`;
+            if (!used.has(k)) { used.add(k); board[r][c] = { color: '#64748b', hp: dRand() < 0.3 ? 2 : 1, gem: false }; }
+          }
+          let placedGems = 0;
+          while (placedGems < 4) {
+            const r = Math.floor(dRand() * 8), c = Math.floor(dRand() * 8), k = `${r},${c}`;
+            if (!used.has(k)) { used.add(k); board[r][c] = { color: '#10b981', hp: 1, gem: true }; placedGems++; }
+          }
+        } else if (mode === 'bomb_survival') {
+          gridSize = 8;
+          bombMoveCounter = 0;
+          board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+          [[0,0],[0,7],[7,0],[7,7]].forEach(([r,c]) => { board[r][c] = { color: '#64748b', hp: 1, gem: false }; });
+          board[3][4] = { color: '#ef4444', hp: 1, gem: false, countdown: 4 };
+        } else {
+          gridSize = 8;
+          board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+        }
+
+        spawnTray();
+        updateHUD();
+        switchView('puzzle');
+        if (mode === 'adventure') {
+          const curLvl = getLevelData(currentLevelNum);
+          if (curLvl.title) showCallout(`✨ ${curLvl.id}. ${curLvl.title}`);
+        } else if (mode === 'blitz') showCallout('⚡ 90 SN BLITZ BAŞLADI!');
+        else if (mode === 'daily') showCallout('📅 GÜNLÜK BULMACA · 4 💎 TOPLA!');
+        else if (mode === 'bomb_survival') showCallout('💣 SAYAÇLI BOMBALARI İMHA ET!');
+      }
+
+      function spawnTray() {
+        const th = getTheme();
+        const hardMin = (mode === 'adventure' && currentLevelNum > 15) || score > 1500 ? 3 : 0;
+        const fittingIndices = [];
+        for (let idx = 0; idx < SHAPES.length; idx++) {
+          let fits = false;
+          for (let r = 0; r < gridSize && !fits; r++) {
+            for (let c = 0; c < gridSize && !fits; c++) {
+              if (canPlace(SHAPES[idx], r, c)) fits = true;
+            }
+          }
+          if (fits) fittingIndices.push(idx);
+        }
+        for (let i = 0; i < 3; i++) {
+          let idx;
+          if (mode === 'adventure' && currentLevelNum === 1 && score === 0 && i === 0) idx = 1; // 1x2 starter piece for instant Lv1 clear
+          else if (i === 0 && fittingIndices.length > 0) idx = fittingIndices[Math.floor(Math.random() * fittingIndices.length)];
+          else idx = hardMin + Math.floor(Math.random() * (SHAPES.length - hardMin));
+          tray[i] = { shape: SHAPES[idx], color: th.blocks[Math.floor(Math.random() * th.blocks.length)] };
+        }
+      }
+
+      function canPlace(shape, r0, c0) {
+        for (const [dx, dy] of shape) {
+          const r = r0 + dy, c = c0 + dx;
+          if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) return false;
+          if (board[r][c] !== null) return false;
+        }
+        return true;
+      }
+
+      function canAnyFit() {
+        const list = [...tray, holdSlot].filter(Boolean);
+        for (const item of list) {
+          for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) {
+              if (canPlace(item.shape, r, c)) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function spawnFloatingText(x, y, text, color = '#fde047') {
+        if (animQuality === 'off') return;
+        floatingTexts.push({ x, y, text, color, life: 42, maxLife: 42 });
+      }
+
+      function showCallout(text) {
+        calloutToast.textContent = text;
+        calloutToast.classList.add('show');
+        clearTimeout(calloutToast._t);
+        calloutToast._t = setTimeout(() => calloutToast.classList.remove('show'), 950);
+      }
+
+      function spawnCellParticles(r, c, color) {
+        const lay = getLayout();
+        const cx = lay.boardX + c * lay.step + lay.cell / 2;
+        const cy = lay.boardY + r * lay.step + lay.cell / 2;
+        for (let i = 0; i < 8; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.5;
+          particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 28, color, size: 3.5 + Math.random() * 3.5 });
+        }
+      }
+
+      function checkLevelGoal() {
+        if (levelWon) return;
+        if (mode === 'daily') {
+          if (gemsCollectedInLevel >= 4) {
+            levelWon = true;
+            const todayStr = new Date().toDateString();
+            const firstToday = dailyCompletedDate !== todayStr;
+            const reward = firstToday ? 80 : 25;
+            dailyCompletedDate = todayStr;
+            lastWinReward = reward;
+            coins += reward;
+            trophies += firstToday ? 40 : 10;
+            saveProgress(); updateHUD(); sfx.win();
+            winSubtitleEl.textContent = firstToday ? 'Bugünün Günlük Bulmacası tamamlandı!' : 'Günlük Bulmaca tekrar tamamlandı!';
+            winScoreEl.textContent = score;
+            winCoinsEl.textContent = `+🪙${reward}`;
+            btnDoubleAd.disabled = false;
+            btnDoubleAd.textContent = '📺 Reklam İzle (2x Altın Kazan!)';
+            btnNextLevel.textContent = 'ANA MENÜ ▶';
+            levelWinModal.style.display = 'flex';
+          }
+          return;
+        }
+        if (mode !== 'adventure') return;
+        const lvl = getLevelData(currentLevelNum);
+        const prog = lvl.type === 'score' ? score : lvl.type === 'lines' ? linesClearedInLevel : gemsCollectedInLevel;
+        if (prog >= lvl.target) {
+          levelWon = true;
+          lastWinReward = lvl.rewardCoins;
+          coins += lvl.rewardCoins;
+          completedLevels[lvl.id] = true;
+          if (currentLevelNum + 1 > maxUnlockedLevel && currentLevelNum < TOTAL_LEVELS) maxUnlockedLevel = currentLevelNum + 1;
+          levelsCompletedSinceAd++;
+          saveProgress(); updateHUD(); sfx.win();
+          winSubtitleEl.textContent = `Bölüm ${lvl.id} (${lvl.region} · ${lvl.gridSize}x${lvl.gridSize}) tamamlandı!`;
+          winScoreEl.textContent = score;
+          winCoinsEl.textContent = `+🪙${lvl.rewardCoins}`;
+          btnDoubleAd.disabled = false;
+          btnDoubleAd.textContent = '📺 Reklam İzle (2x Altın Kazan!)';
+          btnNextLevel.textContent = currentLevelNum < TOTAL_LEVELS ? 'SONRAKİ BÖLÜM ▶' : 'BAŞA DÖN ▶';
+          levelWinModal.style.display = 'flex';
+        }
+      }
+
+      function placeBlock(sourceType, trayIdx, r0, c0) {
+        const item = sourceType === 'hold' ? holdSlot : tray[trayIdx];
+        if (!item || !canPlace(item.shape, r0, c0)) return false;
+
+        undoSnapshot = {
+          board: board.map(row => row.map(c => c ? { ...c } : null)),
+          tray: tray.map(t => t ? { ...t } : null),
+          holdSlot: holdSlot ? { ...holdSlot } : null,
+          score, linesClearedInLevel, gemsCollectedInLevel, combo
+        };
+
+        for (const [dx, dy] of item.shape) {
+          board[r0 + dy][c0 + dx] = { color: item.color, hp: 1, gem: false };
+          cellScales[`${r0 + dy},${c0 + dx}`] = 1.24;
+        }
+        if (sourceType === 'hold') holdSlot = null;
+        else tray[trayIdx] = null;
+
+        if (!isOnboarded) { isOnboarded = true; }
+        score += item.shape.length * 10;
+        sfx.place();
+
+        const fullRows = [], fullCols = [];
+        for (let r = 0; r < gridSize; r++) if (board[r].every(cell => cell !== null)) fullRows.push(r);
+        for (let c = 0; c < gridSize; c++) {
+          let full = true;
+          for (let r = 0; r < gridSize; r++) if (board[r][c] === null) { full = false; break; }
+          if (full) fullCols.push(c);
+        }
+
+        if (feverMoves > 0) feverMoves--;
+        const mult = feverMoves > 0 ? 2 : 1;
+        const clearedLines = fullRows.length + fullCols.length;
+
+        if (clearedLines > 0) {
+          combo++;
+          if (combo > bestCombo) bestCombo = combo;
+          trophies += clearedLines * 10 + (combo > 1 ? combo * 5 : 0);
+          if (combo >= 3 && feverMoves === 0) { feverMoves = 5; showCallout('🔥 FEVER MODU 2x!'); }
+
+          linesClearedInLevel += clearedLines;
+          const gainedScore = clearedLines * 100 * combo * mult;
+          score += gainedScore;
+          coins += clearedLines * 4 * mult;
+          shakeTime = clearedLines > 1 ? 14 : 7;
+          sfx.clear(combo);
+
+          const toClear = new Set();
+          fullRows.forEach(r => { for (let c = 0; c < gridSize; c++) toClear.add(`${r},${c}`); });
+          fullCols.forEach(c => { for (let r = 0; r < gridSize; r++) toClear.add(`${r},${c}`); });
+
+          const dynQueue = [];
+          toClear.forEach(key => {
+            const [r, c] = key.split(',').map(Number);
+            if (board[r][c] && board[r][c].dynamite) dynQueue.push([r, c]);
+          });
+          dynQueue.forEach(([dr, dc]) => {
+            for (let rr = Math.max(0, dr - 1); rr <= Math.min(gridSize - 1, dr + 1); rr++) {
+              for (let cc = Math.max(0, dc - 1); cc <= Math.min(gridSize - 1, dc + 1); cc++) toClear.add(`${rr},${cc}`);
+            }
+            shakeTime = 16;
+          });
+
+          const layF = getLayout();
+          const fX = layF.boardX + layF.boardSize / 2;
+          const fY = layF.boardY + layF.boardSize * 0.45;
+          spawnFloatingText(fX, fY, combo >= 2 ? `🔥 x${combo} +${gainedScore}` : `+${gainedScore}`, combo >= 3 ? '#facc15' : '#38bdf8');
+          if (mode === 'blitz') {
+            const addSec = combo >= 2 ? 3 : 2;
+            blitzTimeLeft = Math.min(120, blitzTimeLeft + addSec);
+            spawnFloatingText(fX, fY - 26, `+${addSec}s ⏱️`, '#4ade80');
+          }
+
+          let delayIdx = 0;
+          let defusedCount = 0;
+          toClear.forEach(key => {
+            const [r, c] = key.split(',').map(Number);
+            const cell = board[r][c];
+            if (!cell) return;
+            if (cell.hp > 1) {
+              cell.hp--; cell.color = '#94a3b8'; spawnCellParticles(r, c, '#bae6fd');
+            } else {
+              if (cell.gem) gemsCollectedInLevel++;
+              if (cell.countdown !== undefined) defusedCount++;
+              const col = cell.color;
+              board[r][c] = null;
+              pendingParticles.push({ r, c, color: col, delay: (delayIdx++ % 8) * 1.4 });
+            }
+          });
+          if (defusedCount > 0) {
+            score += defusedCount * 150;
+            spawnFloatingText(fX, fY - 30, `💣 İMHA! +${defusedCount * 150}`, '#fb7185');
+          }
+
+          if (board.every(row => row.every(c => c === null))) {
+            allClears++; score += 300; coins += 20; trophies += 50;
+            showCallout('🌟 TAM TEMİZLİK! +300');
+          } else if (combo >= 3) showCallout(`🔥 EFSANE x${combo}! +${gainedScore}`);
+          else if (clearedLines >= 2) showCallout(`MUHTEŞEM! +${gainedScore}`);
+          else showCallout(`TEMİZ! +${gainedScore}`);
+        } else {
+          combo = 0;
+        }
+
+        if (mode === 'blitz' && score > blitzBest) blitzBest = score;
+        if (mode === 'bomb_survival') {
+          if (score > bombBest) bombBest = score;
+          let bombExploded = false;
+          for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) {
+              if (board[r][c] && board[r][c].countdown !== undefined) {
+                board[r][c].countdown--;
+                if (board[r][c].countdown <= 0) bombExploded = true;
+              }
+            }
+          }
+          bombMoveCounter++;
+          if (!bombExploded && bombMoveCounter % 4 === 0) {
+            const empties = [];
+            for (let r = 0; r < gridSize; r++) for (let c = 0; c < gridSize; c++) if (!board[r][c]) empties.push([r, c]);
+            if (empties.length > 0) {
+              const [br, bc] = empties[Math.floor(Math.random() * empties.length)];
+              board[br][bc] = { color: '#ef4444', hp: 1, gem: false, countdown: 4 };
+              cellScales[`${br},${bc}`] = 1.3;
+            }
+          }
+          if (bombExploded) {
+            sfx.gameover();
+            showCallout('💥 BOMBA PATLADI!');
+            finalScoreEl.textContent = score;
+            finalHighEl.textContent = bombBest;
+            gameOverModal.style.display = 'flex';
+            saveProgress(); updateHUD();
+            return true;
+          }
+        }
+        if (score > highScore) highScore = score;
+        if (tray.every(t => t === null)) spawnTray();
+        saveProgress(); updateHUD(); checkLevelGoal();
+
+        if (!levelWon && !canAnyFit()) {
+          sfx.gameover();
+          finalScoreEl.textContent = score;
+          finalHighEl.textContent = highScore;
+          gameOverModal.style.display = 'flex';
+        }
+        return true;
+      }
+
+      // --- Board & Block Rendering ---
+      function getLayout() {
+        const w = puzzleCanvas.width, h = puzzleCanvas.height;
+        const boardMaxW = w - 16, boardMaxH = h * 0.68;
+        const boardSize = Math.min(boardMaxW, boardMaxH);
+        const gap = Math.max(3, Math.floor(boardSize * 0.015));
+        const cell = (boardSize - gap * (gridSize - 1)) / gridSize;
+        const step = cell + gap;
+        const boardX = (w - boardSize) / 2, boardY = 8;
+        const trayY = boardY + boardSize + 14, trayH = h - trayY - 6;
+        return { w, h, boardSize, gap, cell, step, boardX, boardY, trayY, trayH };
+      }
+
+      function drawDetailedBlock(ctx, x, y, size, color, radius = 6, gloss = false, cellObj = null) {
+        ctx.save();
+        if (gloss) { ctx.shadowColor = 'rgba(0,0,0,0.38)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2.5; }
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(x, y, size, size, radius); ctx.fill();
+        ctx.restore();
+
+        if (gloss) {
+          const grad = ctx.createLinearGradient(x, y, x, y + size);
+          grad.addColorStop(0, 'rgba(255,255,255,0.48)');
+          grad.addColorStop(0.45, 'rgba(255,255,255,0.08)');
+          grad.addColorStop(1, 'rgba(0,0,0,0.28)');
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, size - 3, size - 3, Math.max(2, radius - 1)); ctx.fill();
+
+          // Ornate 3D crystal inner facet + top glass sheen
+          ctx.save();
+          ctx.strokeStyle = activeThemeId === 'sakura' ? 'rgba(219, 39, 119, 0.48)' : 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 1.25; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x + 3, y + size * 0.68); ctx.lineTo(x + 3, y + 3); ctx.lineTo(x + size * 0.68, y + 3);
+          ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.roundRect(x + 4, y + 4, size - 8, (size - 8) * 0.42, Math.max(2, radius - 2));
+          ctx.fill();
+
+          // Inner prism diamond bevel
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
+          ctx.strokeRect(x + size * 0.2, y + size * 0.2, size * 0.6, size * 0.6);
+
+          // Bespoke animated in-block effects for ALL 43 themes
+          const t = animQuality === 'off' ? 0 : (animQuality === 'reduced' ? animTick * 0.35 : animTick);
+          const thId = activeThemeId;
+          const cx = x + size / 2, cy = y + size / 2;
+
+          if (thId === 'vip_matrix') {
+            ctx.fillStyle = 'rgba(220, 252, 231, 0.82)';
+            ctx.font = `bold ${Math.max(8, Math.floor(size * 0.34))}px monospace`;
+            ctx.textAlign = 'center';
+            const bit = Math.floor(t * 3 + x + y) % 2;
+            const dy = ((t * 18 + x) % (size * 0.68)) + size * 0.26;
+            ctx.fillText(String(bit), cx, y + dy);
+          } else if (thId === 'vip_plasma') {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)'; ctx.lineWidth = 1.6;
+            const j = Math.sin(t * 8 + x * 0.1) * (size * 0.14);
+            ctx.beginPath(); ctx.moveTo(x + 3, cy); ctx.lineTo(cx, cy + j); ctx.lineTo(x + size - 3, cy); ctx.stroke();
+          } else if (thId === 'vip_magma' || thId === 'volcano') {
+            const pulse = 0.32 + Math.abs(Math.sin(t * 2.6 + x * 0.1)) * 0.48;
+            ctx.strokeStyle = `rgba(253, 224, 71, ${pulse})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(x + 4, y + size * 0.3); ctx.lineTo(x + size * 0.55, y + size * 0.66); ctx.lineTo(x + size - 4, y + size * 0.44); ctx.stroke();
+          } else if (thId === 'vip_galaxy' || thId === 'cosmic') {
+            const ang = t * 2.2 + x * 0.05;
+            ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(cx, cy, size * 0.24, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * size * 0.24, cy + Math.sin(ang) * size * 0.24, 2.2, 0, Math.PI * 2); ctx.fill();
+          } else if (thId === 'vip_aurora') {
+            const wave = Math.sin(t * 2.2 + x * 0.06) * (size * 0.14);
+            const ag = ctx.createLinearGradient(x, y, x + size, y + size);
+            ag.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
+            ag.addColorStop(0.5, 'rgba(167, 139, 250, 0.45)');
+            ag.addColorStop(1, 'rgba(56, 189, 248, 0.45)');
+            ctx.strokeStyle = ag; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(x + 3, cy + wave); ctx.quadraticCurveTo(cx, cy - wave, x + size - 3, cy + wave * 0.5); ctx.stroke();
+          } else if (thId === 'vip_holo' || thId === 'rainbow') {
+            const hue = ((t * 60 + x + y) % 360);
+            ctx.fillStyle = `hsla(${hue}, 90%, 75%, 0.28)`;
+            ctx.beginPath(); ctx.roundRect(x + 4, y + 4, size - 8, size - 8, 4); ctx.fill();
+          } else if (thId === 'vip_liquid') {
+            const wy = cy + Math.sin(t * 3 + x * 0.08) * (size * 0.12);
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(x + 4, wy); ctx.quadraticCurveTo(cx, wy - 5, x + size - 4, wy); ctx.stroke();
+          } else if (thId === 'vip_crystal') {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.4 + (x + y) * 0.02);
+            ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(-size * 0.24, 0); ctx.lineTo(size * 0.24, 0); ctx.moveTo(0, -size * 0.24); ctx.lineTo(0, size * 0.24); ctx.stroke();
+            ctx.restore();
+          } else if (thId === 'vip_cyberwave') {
+            const gy = y + ((t * 14) % (size * 0.5)) + size * 0.35;
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.6)'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(x + 3, gy); ctx.lineTo(x + size - 3, gy); ctx.stroke();
+          } else if (thId === 'sakura' || thId === 'vip_sakura') {
+            const rot = t * 0.9 + (x + y) * 0.03;
+            ctx.fillStyle = thId === 'vip_sakura' ? 'rgba(253, 224, 71, 0.42)' : 'rgba(219, 39, 119, 0.34)';
+            for (let a = 0; a < 5; a++) {
+              ctx.beginPath();
+              ctx.arc(cx + Math.cos(rot + a * 1.25) * size * 0.16, cy + Math.sin(rot + a * 1.25) * size * 0.16, size * 0.07, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (thId === 'cyber' || thId === 'mecha' || thId === 'station') {
+            const scanY = y + 4 + ((t * 18 + x) % (size - 8));
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(x + 4, scanY); ctx.lineTo(x + size - 4, scanY); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            ctx.beginPath(); ctx.arc(x + size - 6, y + 6, 1.8 + Math.sin(t * 4) * 0.6, 0, Math.PI * 2); ctx.fill();
+          } else if (thId === 'ninja' || thId === 'samurai') {
+            ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = 1.8;
+            const slash = Math.sin(t * 2.8 + y * 0.05) * 3;
+            ctx.beginPath(); ctx.moveTo(x + 4, y + size - 4 + slash); ctx.lineTo(x + size - 4, y + 4 - slash); ctx.stroke();
+          } else if (thId === 'titanium' || thId === 'moon') {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.1);
+            ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(0, 0, size * 0.22, 0, Math.PI * 1.3); ctx.stroke();
+            ctx.restore();
+          } else if (thId === 'nitro' || thId === 'drift' || thId === 'f1' || thId === 'rally') {
+            const stripeX = ((t * 16 + x) % (size * 0.55)) + size * 0.15;
+            ctx.fillStyle = 'rgba(255,255,255,0.32)';
+            ctx.fillRect(x + stripeX, y + 3, size * 0.18, size - 6);
+          } else if (thId === 'wood' || thId === 'autumn' || thId === 'emerald') {
+            const wy = Math.sin(t * 1.5 + x * 0.05) * 2;
+            ctx.strokeStyle = thId === 'wood' ? 'rgba(62,39,35,0.3)' : 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.moveTo(x + 4, y + size * 0.4 + wy); ctx.lineTo(x + size - 4, y + size * 0.4 - wy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x + 4, y + size * 0.7 - wy); ctx.lineTo(x + size - 4, y + size * 0.7 + wy); ctx.stroke();
+          } else if (thId === 'love') {
+            const hs = 1 + Math.sin(t * 3.2 + x) * 0.14;
+            ctx.fillStyle = 'rgba(255,255,255,0.62)';
+            ctx.font = `${Math.floor(size * 0.32 * hs)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('♥', cx, cy + 1);
+          } else if (thId === 'xmas' || thId === 'glacier' || thId === 'winter') {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.8 + x * 0.02);
+            ctx.fillStyle = 'rgba(255,255,255,0.68)';
+            ctx.font = `${Math.floor(size * 0.34)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(thId === 'xmas' ? '★' : '❄', 0, 1);
+            ctx.restore();
+          } else if (thId === 'halloween') {
+            const pGlow = 0.25 + Math.abs(Math.sin(t * 3 + x)) * 0.4;
+            ctx.fillStyle = `rgba(251, 146, 60, ${pGlow})`;
+            ctx.beginPath(); ctx.arc(cx, cy, size * 0.22, 0, Math.PI * 2); ctx.fill();
+          } else if (thId === 'ocean' || thId === 'sunset') {
+            const wy = cy + Math.sin(t * 2.2 + x * 0.08) * (size * 0.1);
+            ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(x + 4, wy); ctx.quadraticCurveTo(cx, wy - 4, x + size - 4, wy); ctx.stroke();
+          } else if (thId === 'pyramid' || thId === 'goldlux' || thId === 'royal' || thId === 'pirate') {
+            const sweep = ((t * 0.95 + (x + y) * 0.01) % 2.2) - 0.6;
+            const sg = ctx.createLinearGradient(x + sweep * size, y, x + (sweep + 0.45) * size, y + size);
+            sg.addColorStop(0, 'rgba(255,255,255,0)');
+            sg.addColorStop(0.5, 'rgba(254, 240, 138, 0.55)');
+            sg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
+          } else if (thId === 'arcade' || thId === 'pixel') {
+            const blink = Math.floor(t * 3 + (x + y) * 0.1) % 2 === 0 ? 0.35 : 0.14;
+            ctx.fillStyle = `rgba(255,255,255,${blink})`;
+            ctx.fillRect(x + 5, y + 5, size * 0.25, size * 0.25);
+            ctx.fillRect(x + size * 0.55, y + size * 0.55, size * 0.25, size * 0.25);
+          } else if (thId === 'candy') {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.8);
+            ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, size * 0.18, 0, Math.PI * 1.4); ctx.stroke();
+            ctx.restore();
+          } else if (thId === 'steampunk') {
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 1.2);
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.5)'; ctx.lineWidth = 1.6;
+            for (let g = 0; g < 3; g++) {
+              ctx.rotate(Math.PI / 3);
+              ctx.beginPath(); ctx.moveTo(-size * 0.22, 0); ctx.lineTo(size * 0.22, 0); ctx.stroke();
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        if (cellObj && cellObj.gem) {
+          ctx.font = `${Math.floor(size * 0.55)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('💎', x + size / 2, y + size / 2 + 1);
+        } else if (cellObj && cellObj.dynamite) {
+          ctx.font = `${Math.floor(size * 0.52)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🧨', x + size / 2, y + size / 2 + 1);
+        } else if (cellObj && cellObj.countdown !== undefined) {
+          ctx.save();
+          ctx.strokeStyle = cellObj.countdown <= 1 ? '#fef08a' : '#fca5a5';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(x + 1, y + 1, size - 2, size - 2, radius); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = `bold ${Math.floor(size * 0.42)}px Fredoka, Inter, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`💣${cellObj.countdown}`, x + size / 2, y + size / 2 + 1);
+          ctx.restore();
+        } else if (cellObj && cellObj.hp > 1) {
+          ctx.font = `${Math.floor(size * 0.5)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('❄️', x + size / 2, y + size / 2 + 1);
+        }
+      }
+
+      function renderPuzzle() {
+        const lay = getLayout(), th = getTheme();
+        pCtx.clearRect(0, 0, lay.w, lay.h);
+
+        pCtx.save();
+        if (shakeTime > 0) { shakeTime--; pCtx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6); }
+
+        pCtx.save();
+        pCtx.shadowColor = feverMoves > 0 ? '#f59e0b' : (th.accent || th.border);
+        pCtx.shadowBlur = feverMoves > 0 ? 18 : 12;
+        pCtx.fillStyle = th.boardBg;
+        pCtx.strokeStyle = feverMoves > 0 ? '#f59e0b' : th.border;
+        pCtx.lineWidth = feverMoves > 0 ? 4 : 3;
+        pCtx.beginPath();
+        pCtx.roundRect(lay.boardX - 7, lay.boardY - 7, lay.boardSize + 14, lay.boardSize + 14, 14);
+        pCtx.fill();
+        pCtx.stroke();
+        pCtx.restore();
+
+        // Draw Theme Relief / Kabartma + Animated Corner Ornaments
+        drawBoardRelief(pCtx, lay.boardX, lay.boardY, lay.boardSize, th);
+        drawBoardOrnaments(pCtx, lay.boardX, lay.boardY, lay.boardSize, th);
+
+        const previewClearRows = new Set(), previewClearCols = new Set();
+        if (dragging && dragging.hoverRow !== null && dragging.valid) {
+          const simCells = new Set();
+          for (const [dx, dy] of dragging.shape) simCells.add(`${dragging.hoverRow + dy},${dragging.hoverCol + dx}`);
+          for (let r = 0; r < gridSize; r++) {
+            let full = true;
+            for (let c = 0; c < gridSize; c++) if (!board[r][c] && !simCells.has(`${r},${c}`)) { full = false; break; }
+            if (full) previewClearRows.add(r);
+          }
+          for (let c = 0; c < gridSize; c++) {
+            let full = true;
+            for (let r = 0; r < gridSize; r++) if (!board[r][c] && !simCells.has(`${r},${c}`)) { full = false; break; }
+            if (full) previewClearCols.add(c);
+          }
+        }
+
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const x = lay.boardX + c * lay.step, y = lay.boardY + r * lay.step;
+            drawDetailedBlock(pCtx, x, y, lay.cell, (r + c) % 2 === 0 ? th.cellEven : th.cellOdd, 5, false, null);
+            if (board[r][c]) {
+              const key = `${r},${c}`, sc = cellScales[key] || 1;
+              if (sc > 1.005) cellScales[key] = 1 + (sc - 1) * 0.78;
+              else delete cellScales[key];
+              const diff = (lay.cell * (sc - 1)) / 2;
+              drawDetailedBlock(pCtx, x - diff, y - diff, lay.cell * sc, board[r][c].color, 6, true, board[r][c]);
+            }
+            if (previewClearRows.has(r) || previewClearCols.has(c)) {
+              pCtx.save();
+              pCtx.shadowColor = '#fde047'; pCtx.shadowBlur = 10;
+              pCtx.strokeStyle = '#fef08a'; pCtx.lineWidth = 2.6; pCtx.fillStyle = 'rgba(250, 204, 21, 0.34)';
+              pCtx.beginPath(); pCtx.roundRect(x, y, lay.cell, lay.cell, 5); pCtx.fill(); pCtx.stroke();
+              pCtx.restore();
+            }
+          }
+        }
+
+        if (dragging && dragging.hoverRow !== null && dragging.valid) {
+          for (const [dx, dy] of dragging.shape) {
+            const r = dragging.hoverRow + dy, c = dragging.hoverCol + dx;
+            pCtx.globalAlpha = 0.56;
+            drawDetailedBlock(pCtx, lay.boardX + c * lay.step, lay.boardY + r * lay.step, lay.cell, dragging.color, 6, true, null);
+            pCtx.globalAlpha = 1;
+          }
+        }
+
+        const slotW = lay.w / 4;
+        pCtx.fillStyle = th.cardBg;
+        pCtx.strokeStyle = th.border;
+        pCtx.lineWidth = 1.5;
+        pCtx.beginPath(); pCtx.roundRect(6, lay.trayY + 2, slotW - 12, lay.trayH - 4, 12); pCtx.fill(); pCtx.stroke();
+        pCtx.fillStyle = th.textMain;
+        pCtx.font = 'bold 10px Inter'; pCtx.textAlign = 'center';
+        pCtx.fillText(`SAKLA (${holdUsesLeft})`, slotW / 2, lay.trayY + 15);
+
+        const trayCell = Math.min(lay.cell * 0.52, 22);
+        if (holdSlot && !(dragging && dragging.sourceType === 'hold')) {
+          drawShapeCentered(holdSlot.shape, holdSlot.color, slotW / 2, lay.trayY + lay.trayH / 2 + 6, trayCell * 0.9);
+        }
+        for (let i = 0; i < 3; i++) {
+          const item = tray[i];
+          if (!item || (dragging && dragging.sourceType === 'tray' && dragging.trayIdx === i)) continue;
+          drawShapeCentered(item.shape, item.color, slotW * (i + 1) + slotW / 2, lay.trayY + lay.trayH / 2, trayCell);
+        }
+
+        if (dragging) {
+          const sCell = lay.cell * 0.92, sStep = sCell + 3;
+          let maxX = 0, maxY = 0;
+          dragging.shape.forEach(([dx, dy]) => { maxX = Math.max(maxX, dx); maxY = Math.max(maxY, dy); });
+          const thumbOff = Math.max(26, lay.cell * 0.95);
+          const ox = dragging.px - ((maxX + 1) * sStep) / 2, oy = dragging.py - ((maxY + 1) * sStep) - thumbOff;
+          for (const [dx, dy] of dragging.shape) drawDetailedBlock(pCtx, ox + dx * sStep, oy + dy * sStep, sCell, dragging.color, 6, true, null);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+          pCtx.fillStyle = pt.color; pCtx.globalAlpha = Math.max(0, pt.life / 28);
+          pCtx.beginPath(); pCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); pCtx.fill();
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 0.9; ft.life--;
+          pCtx.save();
+          pCtx.globalAlpha = Math.min(1, ft.life / (ft.maxLife * 0.45));
+          pCtx.font = 'bold 17px Fredoka, Inter, sans-serif';
+          pCtx.textAlign = 'center';
+          pCtx.lineWidth = 3; pCtx.strokeStyle = 'rgba(0,0,0,0.65)';
+          pCtx.strokeText(ft.text, ft.x, ft.y);
+          pCtx.fillStyle = ft.color;
+          pCtx.fillText(ft.text, ft.x, ft.y);
+          pCtx.restore();
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+        pCtx.globalAlpha = 1;
+        pCtx.restore();
+      }
+
+      function drawShapeCentered(shape, color, cx, cy, cellSize) {
+        let maxX = 0, maxY = 0;
+        shape.forEach(([dx, dy]) => { maxX = Math.max(maxX, dx); maxY = Math.max(maxY, dy); });
+        const step = cellSize + 2;
+        const ox = cx - ((maxX + 1) * step) / 2, oy = cy - ((maxY + 1) * step) / 2;
+        for (const [dx, dy] of shape) drawDetailedBlock(pCtx, ox + dx * step, oy + dy * step, cellSize, color, 4, true, null);
+      }
+
+      function getCanvasPoint(e) {
+        const rect = puzzleCanvas.getBoundingClientRect();
+        return { x: (e.clientX - rect.left) * (puzzleCanvas.width / rect.width), y: (e.clientY - rect.top) * (puzzleCanvas.height / rect.height) };
+      }
+
+      puzzleCanvas.addEventListener('pointerdown', (e) => {
+        initAudio();
+        if (viewMode !== 'puzzle' || levelWon) return;
+        const pt = getCanvasPoint(e), lay = getLayout();
+        if (pt.y >= lay.trayY - 12) {
+          const slotIdx = Math.min(3, Math.max(0, Math.floor(pt.x / (lay.w / 4))));
+          if (slotIdx === 0 && holdSlot) {
+            sfx.pick();
+            dragging = { sourceType: 'hold', trayIdx: -1, shape: holdSlot.shape, color: holdSlot.color, px: pt.x, py: pt.y, hoverRow: null, hoverCol: null, valid: false };
+          } else if (slotIdx > 0 && tray[slotIdx - 1]) {
+            const tIdx = slotIdx - 1;
+            sfx.pick();
+            dragging = { sourceType: 'tray', trayIdx: tIdx, shape: tray[tIdx].shape, color: tray[tIdx].color, px: pt.x, py: pt.y, hoverRow: null, hoverCol: null, valid: false };
+          }
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const pt = getCanvasPoint(e);
+        dragging.px = pt.x; dragging.py = pt.y;
+        const lay = getLayout(), sCell = lay.cell * 0.92, sStep = sCell + 3;
+        let maxX = 0, maxY = 0;
+        dragging.shape.forEach(([dx, dy]) => { maxX = Math.max(maxX, dx); maxY = Math.max(maxY, dy); });
+        const thumbOff = Math.max(26, lay.cell * 0.95);
+        const topLeftX = pt.x - ((maxX + 1) * sStep) / 2, topLeftY = pt.y - ((maxY + 1) * sStep) - thumbOff;
+        const col = Math.round((topLeftX - lay.boardX) / lay.step), row = Math.round((topLeftY - lay.boardY) / lay.step);
+        if (canPlace(dragging.shape, row, col)) { dragging.hoverRow = row; dragging.hoverCol = col; dragging.valid = true; }
+        else { dragging.hoverRow = null; dragging.hoverCol = null; dragging.valid = false; }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        const lay = getLayout();
+        if (dragging.sourceType === 'tray' && dragging.py >= lay.trayY && dragging.px < lay.w / 4) {
+          if (holdUsesLeft <= 0) showCallout('SAKLA HAKKI BİTTİ!');
+          else {
+            holdUsesLeft--;
+            const oldHold = holdSlot;
+            holdSlot = tray[dragging.trayIdx];
+            tray[dragging.trayIdx] = oldHold;
+            if (tray.every(t => t === null)) spawnTray();
+            sfx.pick();
+          }
+        } else if (dragging.valid && dragging.hoverRow !== null) {
+          placeBlock(dragging.sourceType, dragging.trayIdx, dragging.hoverRow, dragging.hoverCol);
+        }
+        dragging = null;
+      });
+
+      function switchView(v) {
+        viewMode = v;
+        topHudEl.style.display = v === 'splash' ? 'none' : 'flex';
+        splashViewEl.style.display = v === 'splash' ? 'flex' : 'none';
+        homeViewEl.style.display = v === 'home' ? 'flex' : 'none';
+        puzzleViewEl.style.display = v === 'puzzle' ? 'flex' : 'none';
+        levelsViewEl.style.display = v === 'levels' ? 'flex' : 'none';
+        themesViewEl.style.display = v === 'themes' ? 'flex' : 'none';
+        levelBarWrapEl.style.display = (v === 'puzzle' && mode !== 'endless') ? 'flex' : 'none';
+        document.getElementById('btn-pause').style.display = v === 'puzzle' ? 'inline-flex' : 'none';
+        resizeCanvases();
+        if (v === 'home' || v === 'puzzle') updateHUD();
+        if (v === 'levels') renderLevelsUI();
+        if (v === 'themes') renderThemesUI();
+      }
+
+      function renderLevelsUI() {
+        regionTabsEl.innerHTML = '';
+        for (let r = 0; r < 10; r++) {
+          const s = r * 50 + 1, e = (r + 1) * 50;
+          const tab = document.createElement('button');
+          tab.className = `region-tab${r === activeRegionTab ? ' active' : ''}`;
+          tab.textContent = `${s}-${e}`;
+          tab.addEventListener('click', () => { activeRegionTab = r; renderLevelsUI(); });
+          regionTabsEl.appendChild(tab);
+        }
+        levelsGridEl.innerHTML = '';
+        const start = activeRegionTab * 50 + 1;
+        for (let n = start; n <= start + 49; n++) {
+          const lvl = getLevelData(n);
+          const unlocked = n <= maxUnlockedLevel, done = !!completedLevels[n], isCur = n === currentLevelNum;
+          const card = document.createElement('div');
+          card.className = `lvl-card${!unlocked ? ' locked' : done ? ' done' : isCur ? ' current' : ''}`;
+          card.innerHTML = `
+            <div class="lvl-num">${!unlocked ? '🔒' : done ? '⭐' + n : n}${lvl.handcrafted ? ' ✨' : ''}</div>
+            <div class="lvl-goal">${lvl.gridSize}x${lvl.gridSize} · ${lvl.type === 'score' ? lvl.target + ' Sk' : lvl.type === 'lines' ? lvl.target + ' Sat' : lvl.target + ' 💎'}</div>
+          `;
+          if (unlocked) card.addEventListener('click', () => { initAudio(); startPuzzle('adventure', n); });
+          levelsGridEl.appendChild(card);
+        }
+      }
+
+      function renderThemesUI() {
+        const cats = ['Tümü', 'VIP Animasyon', 'Özel', 'Anime', 'Kahraman', 'Araba', 'Doğa', 'Retro', 'Klasik'];
+        themesFilterEl.innerHTML = '';
+        cats.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = `region-tab${c === activeThemeCat ? ' active' : ''}`;
+          btn.textContent = c;
+          btn.addEventListener('click', () => { activeThemeCat = c; renderThemesUI(); });
+          themesFilterEl.appendChild(btn);
+        });
+
+        themesListEl.innerHTML = '';
+        THEMES.filter(t => activeThemeCat === 'Tümü' || t.cat === activeThemeCat).forEach(th => {
+          const isUnlocked = !!unlockedThemes[th.id], isActive = activeThemeId === th.id, adProg = themeAdProgress[th.id] || 0;
+          const card = document.createElement('div');
+          card.className = `theme-card${isActive ? ' active' : ''}`;
+          card.innerHTML = `
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:${th.bgGrad};">${th.emoji}</div>
+              <div>
+                <div class="theme-cat">${th.cat}</div>
+                <div class="theme-name">${th.name}</div>
+                <div class="theme-desc">${th.desc}</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              ${isActive
+                ? '<span style="font-size:11px;font-weight:800;color:#4ade80;">✓ AKTİF</span>'
+                : isUnlocked
+                  ? `<button class="t-action-btn equip" data-equip="${th.id}">KULLAN</button>`
+                  : `<div style="display:flex;gap:4px;">
+                       <button class="t-action-btn" style="background:#475569;" data-preview="${th.id}">👁️ Dene</button>
+                       <button class="t-action-btn buy" data-buy="${th.id}" ${coins < th.coinCost ? 'disabled' : ''}>🪙 ${th.coinCost}</button>
+                     </div>
+                     <button class="t-action-btn ad" data-ad="${th.id}">📺 Reklam (${adProg}/${th.adCost})</button>`}
+            </div>
+          `;
+          themesListEl.appendChild(card);
+        });
+
+        themesListEl.querySelectorAll('[data-preview]').forEach(b => {
+          b.addEventListener('click', () => {
+            initAudio();
+            const prevId = activeThemeId;
+            activeThemeId = b.dataset.preview;
+            applyThemeCSS(); sfx.pick();
+            showCallout('5 SN TEMA ÖNİZLEME');
+            setTimeout(() => {
+              if (!unlockedThemes[activeThemeId]) {
+                activeThemeId = prevId;
+                applyThemeCSS();
+              }
+            }, 5000);
+          });
+        });
+        themesListEl.querySelectorAll('[data-equip]').forEach(b => {
+          b.addEventListener('click', () => {
+            initAudio(); activeThemeId = b.dataset.equip; applyThemeCSS(); saveProgress(); sfx.pick(); renderThemesUI();
+          });
+        });
+        themesListEl.querySelectorAll('[data-buy]').forEach(b => {
+          b.addEventListener('click', () => {
+            initAudio();
+            const th = THEMES.find(t => t.id === b.dataset.buy);
+            if (th && coins >= th.coinCost) {
+              coins -= th.coinCost; unlockedThemes[th.id] = true; activeThemeId = th.id;
+              applyThemeCSS(); saveProgress(); updateHUD(); sfx.win(); renderThemesUI();
+            }
+          });
+        });
+        themesListEl.querySelectorAll('[data-ad]').forEach(b => {
+          b.addEventListener('click', () => {
+            initAudio();
+            const th = THEMES.find(t => t.id === b.dataset.ad);
+            if (!th) return;
+            AdManager.showRewarded(`${th.name} Teması`, 'Temayı açmak için reklam ilerlemesi kazan!', 4, () => {
+              themeAdProgress[th.id] = (themeAdProgress[th.id] || 0) + 1;
+              if (themeAdProgress[th.id] >= th.adCost) { unlockedThemes[th.id] = true; activeThemeId = th.id; applyThemeCSS(); sfx.win(); }
+              else sfx.coin();
+              saveProgress(); renderThemesUI();
+            });
+          });
+        });
+      }
+
+      function updateHUD() {
+        scoreValEl.textContent = score;
+        highScoreValEl.textContent = highScore;
+        coinsValEl.textContent = `🪙 ${coins}`;
+        homeLvlTag.textContent = `Bölüm ${currentLevelNum} / ${TOTAL_LEVELS}`;
+        const spPlay = document.getElementById('btn-splash-play');
+        if (spPlay) spPlay.textContent = isOnboarded ? `▶ DEVAM ET (Bölüm ${currentLevelNum})` : '▶ HEMEN OYNA';
+        homeBestTag.textContent = `Rekor: ${highScore}`;
+        const hBlitz = document.getElementById('home-blitz-tag');
+        if (hBlitz) hBlitz.textContent = blitzBest > 0 ? `Rekor: ${blitzBest}` : '90 Sn';
+        const hDaily = document.getElementById('home-daily-tag');
+        if (hDaily) hDaily.textContent = dailyCompletedDate === new Date().toDateString() ? 'Tamam ✓' : 'Bugün';
+        const hBomb = document.getElementById('home-bomb-tag');
+        if (hBomb) hBomb.textContent = bombBest > 0 ? `Rekor: ${bombBest}` : '4 Hamle';
+
+        if (mode === 'blitz') {
+          levelBadgeEl.textContent = `⚡ BLITZ · ⏱️ ${Math.max(0, Math.ceil(blitzTimeLeft))}s`;
+          levelProgFillEl.style.width = `${Math.min(100, (blitzTimeLeft / 90) * 100)}%`;
+          levelGoalTxtEl.textContent = `Rekor: ${blitzBest}`;
+        } else if (mode === 'daily') {
+          levelBadgeEl.textContent = `📅 GÜNLÜK · 8x8`;
+          levelProgFillEl.style.width = `${Math.min(100, (gemsCollectedInLevel / 4) * 100)}%`;
+          levelGoalTxtEl.textContent = `${Math.min(gemsCollectedInLevel, 4)} / 4 💎`;
+        } else if (mode === 'bomb_survival') {
+          levelBadgeEl.textContent = `💣 BOMBA İMHA`;
+          levelProgFillEl.style.width = `100%`;
+          levelGoalTxtEl.textContent = `Rekor: ${bombBest}`;
+        } else if (mode === 'adventure') {
+          const lvl = getLevelData(currentLevelNum);
+          const prog = lvl.type === 'score' ? score : lvl.type === 'lines' ? linesClearedInLevel : gemsCollectedInLevel;
+          levelBadgeEl.textContent = `Bölüm ${lvl.id} · ${lvl.gridSize}x${lvl.gridSize}`;
+          levelProgFillEl.style.width = `${Math.min(100, (prog / lvl.target) * 100)}%`;
+          levelGoalTxtEl.textContent = lvl.type === 'score'
+            ? `${Math.min(score, lvl.target)} / ${lvl.target} Sk`
+            : lvl.type === 'lines'
+              ? `${Math.min(linesClearedInLevel, lvl.target)} / ${lvl.target} Sat`
+              : `${Math.min(gemsCollectedInLevel, lvl.target)} / ${lvl.target} 💎`;
+        }
+
+        btnUndo.innerHTML = boosters.undo > 0 ? `↩️ Geri Al<br/>(Hak: ${boosters.undo})` : `↩️ Geri Al<br/>(🪙80)`;
+        btnReroll.innerHTML = boosters.reroll > 0 ? `🔄 Yenile<br/>(Hak: ${boosters.reroll})` : `🔄 Yenile<br/>(🪙120)`;
+        btnLaser.innerHTML = boosters.laser > 0 ? `⚡ Satır Sil<br/>(Hak: ${boosters.laser})` : `⚡ Satır Sil<br/>(🪙200)`;
+        btnBomb.innerHTML = boosters.bomb > 0 ? `💣 3x3 Bomba<br/>(Hak: ${boosters.bomb})` : `💣 3x3 Bomba<br/>(🪙250)`;
+
+        btnUndo.disabled = !undoSnapshot || (boosters.undo <= 0 && coins < 80);
+        btnReroll.disabled = boosters.reroll <= 0 && coins < 120;
+        btnLaser.disabled = boosters.laser <= 0 && coins < 200;
+        btnBomb.disabled = boosters.bomb <= 0 && coins < 250;
+
+        const fp = document.getElementById('fever-pill');
+        if (fp) { fp.style.display = (viewMode === 'puzzle' && feverMoves > 0) ? 'inline-block' : 'none'; fp.textContent = `🔥 FEVER MODU 2x (${feverMoves} Hamle)`; }
+        const ab = document.getElementById('admob-banner');
+        if (ab) ab.style.display = adsRemoved ? 'none' : 'flex';
+        const oh = document.getElementById('onboarding-hint');
+        if (oh) oh.style.display = (viewMode === 'puzzle' && mode === 'adventure' && currentLevelNum === 1 && score === 0) ? 'block' : 'none';
+        
+      }
+
+      // --- Navigation & Actions ---
+      document.getElementById('btn-splash-play').addEventListener('click', () => { initAudio(); sfx.pick(); startPuzzle('adventure', currentLevelNum); });
+      document.getElementById('btn-splash-home').addEventListener('click', () => { initAudio(); sfx.pick(); switchView('home'); });
+      document.getElementById('btn-splash-themes').addEventListener('click', () => { initAudio(); sfx.pick(); switchView('themes'); });
+      document.getElementById('btn-home').addEventListener('click', () => { initAudio(); switchView('home'); });
+      document.getElementById('btn-play-adventure').addEventListener('click', () => { initAudio(); startPuzzle('adventure', currentLevelNum); });
+      document.getElementById('btn-play-endless').addEventListener('click', () => { initAudio(); startPuzzle('endless'); });
+      document.getElementById('btn-play-blitz').addEventListener('click', () => { initAudio(); startPuzzle('blitz'); });
+      document.getElementById('btn-play-daily').addEventListener('click', () => { initAudio(); startPuzzle('daily'); });
+      document.getElementById('btn-play-bomb').addEventListener('click', () => { initAudio(); startPuzzle('bomb_survival'); });
+      document.getElementById('btn-home-levels').addEventListener('click', () => { initAudio(); switchView('levels'); });
+      document.getElementById('btn-close-levels').addEventListener('click', () => { initAudio(); switchView('home'); });
+      document.getElementById('btn-themes').addEventListener('click', () => { initAudio(); switchView(viewMode === 'themes' ? 'home' : 'themes'); });
+      document.getElementById('btn-home-themes').addEventListener('click', () => { initAudio(); switchView('themes'); });
+      document.getElementById('btn-close-themes').addEventListener('click', () => { initAudio(); switchView('home'); });
+
+      const triggerFreeCoinsAd = () => {
+        initAudio();
+        AdManager.showRewarded('+60 Altın Ödülü', 'Güçlendirme ve tema açmak için ödüllü reklam!', 4, () => {
+          coins += 60; sfx.coin(); saveProgress(); updateHUD();
+        });
+      };
+      document.getElementById('btn-free-ad').addEventListener('click', triggerFreeCoinsAd);
+      document.getElementById('btn-home-ad').addEventListener('click', triggerFreeCoinsAd);
+
+      function renderBoostersList() {
+        const bEl = document.getElementById('boosters-list');
+        const todayStr = new Date().toDateString();
+        const freeClaimed = dailyBoosterDate === todayStr;
+
+        const catalog = [
+          { key: 'undo', name: 'Geri Al (Undo)', emoji: '↩️', cost: 60, desc: 'Son hamleni tahtadan geri alır.' },
+          { key: 'reroll', name: 'Blok Yenile', emoji: '🔄', cost: 90, desc: 'Alttaki 3 bloğu yeni parçalarla değiştirir.' },
+          { key: 'laser', name: 'Satır Lazeri', emoji: '⚡', cost: 160, desc: 'Tahtadaki en dolu satırı anında siler.' },
+          { key: 'bomb', name: '3x3 Bomba', emoji: '💣', cost: 200, desc: 'Merkezdeki 3x3 alanı patlatır.' }
+        ];
+
+        bEl.innerHTML = `
+          <div class="theme-card" style="border-color:#38bdf8;background:rgba(56,189,248,0.12);">
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#0284c7,#a855f7);">🔥</div>
+              <div>
+                <div class="theme-cat">EN POPÜLER PAKET · %60 İNDİRİM</div>
+                <div class="theme-name">VIP Başlangıç Paketi</div>
+                <div class="theme-desc">Reklamsız Oyna + 1000 Altın + 2 VIP Tema (Aurora &amp; Holo)</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              <button class="t-action-btn ad" id="btn-iap-starter">₺99,99 SATIN AL</button>
+            </div>
+          </div>
+          <div class="theme-card" style="border-color:#facc15;background:rgba(250,204,21,0.12);">
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#eab308,#f97316);">🎁</div>
+              <div>
+                <div class="theme-cat">GÜNLÜK BEDAVA BONUS</div>
+                <div class="theme-name">Günlük Ücretsiz Güçlendirme</div>
+                <div class="theme-desc">Her gün rastgele 1 adet ücretsiz güçlendirme hakkı kazan!</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              <button class="t-action-btn ${freeClaimed ? 'equip' : 'ad'}" id="btn-claim-daily-booster" ${freeClaimed ? 'disabled' : ''}>
+                ${freeClaimed ? 'ALINDI ✓' : 'BEDAVA AL'}
+              </button>
+            </div>
+          </div>
+          ${catalog.map(b => `
+            <div class="theme-card">
+              <div class="theme-left">
+                <div class="theme-swatch" style="background:rgba(56,189,248,0.18);">${b.emoji}</div>
+                <div>
+                  <div class="theme-cat">ÇANTANDA: ${boosters[b.key]} ADET</div>
+                  <div class="theme-name">${b.name}</div>
+                  <div class="theme-desc">${b.desc}</div>
+                </div>
+              </div>
+              <div class="theme-actions">
+                <button class="t-action-btn buy" data-buybooster="${b.key}" data-cost="${b.cost}" ${coins < b.cost ? 'disabled' : ''}>🪙 ${b.cost}</button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+
+        const dBtn = document.getElementById('btn-claim-daily-booster');
+        if (dBtn) {
+          dBtn.addEventListener('click', () => {
+            initAudio();
+            if (dailyBoosterDate === todayStr) return;
+            const keys = ['undo', 'reroll', 'laser', 'bomb'];
+            const pick = keys[Math.floor(Math.random() * keys.length)];
+            boosters[pick]++;
+            dailyBoosterDate = todayStr;
+            sfx.win(); saveProgress(); updateHUD(); renderBoostersList();
+            const labelMap = { undo: '↩️ Geri Al', reroll: '🔄 Yenile', laser: '⚡ Satır Sil', bomb: '💣 3x3 Bomba' };
+            showCallout(`+1 ${labelMap[pick]} KAZANDIN!`);
+          });
+        }
+
+        bEl.querySelectorAll('[data-buybooster]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            initAudio();
+            const k = btn.dataset.buybooster, cost = parseInt(btn.dataset.cost, 10);
+            if (coins >= cost) {
+              coins -= cost; boosters[k]++;
+              sfx.coin(); saveProgress(); updateHUD(); renderBoostersList();
+            }
+          });
+        });
+      }
+
+      function renderIAPList() {
+        const iapEl = document.getElementById('iap-list');
+        const allOwned = THEMES.every(t => !!unlockedThemes[t.id]);
+        iapEl.innerHTML = `
+          <div class="theme-card" style="border-color:#38bdf8;background:rgba(56,189,248,0.12);">
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#0284c7,#a855f7);">🔥</div>
+              <div>
+                <div class="theme-cat">EN POPÜLER PAKET · %60 İNDİRİM</div>
+                <div class="theme-name">VIP Başlangıç Paketi</div>
+                <div class="theme-desc">Reklamsız Oyna + 1000 Altın + 2 VIP Tema (Aurora &amp; Holo)</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              <button class="t-action-btn ad" id="btn-iap-starter">₺99,99 SATIN AL</button>
+            </div>
+          </div>
+          <div class="theme-card" style="border-color:#facc15;background:rgba(250,204,21,0.12);">
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#9333ea,#ec4899);">👑</div>
+              <div>
+                <div class="theme-cat">GERÇEK PARA · TEK SEFERLİK IAP</div>
+                <div class="theme-name">Tüm Temaları Aç (43/43)</div>
+                <div class="theme-desc">Love, Yılbaşı, Anime, Kahraman ve Araba dahil tüm temaları kalıcı açar!</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              <button class="t-action-btn ${allOwned ? 'equip' : 'ad'}" id="btn-iap-allthemes" ${allOwned ? 'disabled' : ''}>
+                ${allOwned ? '✓ HEPSİ AÇIK' : '₺149,99 SATIN AL'}
+              </button>
+            </div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#dc2626,#f59e0b);">🚫</div>
+              <div>
+                <div class="theme-cat">MAĞAZA PAKETİ · IAP</div>
+                <div class="theme-name">Reklamsız Oyna</div>
+                <div class="theme-desc">Alt banner ve bölüm arası geçiş reklamlarını tamamen kaldırır.</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              <button class="t-action-btn ${adsRemoved ? 'equip' : 'ad'}" id="btn-iap-noads">${adsRemoved ? '✓ AKTİF' : '₺79,99 SATIN AL'}</button>
+            </div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-left">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#0284c7,#38bdf8);">💎</div>
+              <div>
+                <div class="theme-cat">ALTIN TAKVİYESİ</div>
+                <div class="theme-name">+150 Altın Paketi</div>
+                <div class="theme-desc">Tema ve güçlendirmeler için hızlı altın takviyesi.</div>
+              </div>
+            </div>
+            <div class="theme-actions">
+              <button class="t-action-btn buy" id="btn-iap-coins">📺 Reklam İzle</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-iap-starter').addEventListener('click', () => {
+          initAudio();
+          adsRemoved = true; coins += 1000;
+          unlockedThemes.vip_aurora = true; unlockedThemes.vip_holo = true;
+          sfx.win(); saveProgress(); updateHUD(); renderIAPList();
+          showCallout('🔥 VIP PAKET AKTİF!');
+        });
+        document.getElementById('btn-iap-allthemes').addEventListener('click', () => {
+          initAudio();
+          if (allOwned) return;
+          THEMES.forEach(t => { unlockedThemes[t.id] = true; });
+          sfx.win(); saveProgress(); updateHUD(); renderIAPList();
+          showCallout('👑 TÜM 43 TEMA AÇILDI!');
+        });
+        document.getElementById('btn-iap-noads').addEventListener('click', () => {
+          initAudio(); adsRemoved = !adsRemoved; saveProgress(); updateHUD(); renderIAPList();
+          showCallout(adsRemoved ? 'REKLAMSIZ AKTİF ✓' : 'REKLAMLAR AÇILDI');
+        });
+        document.getElementById('btn-iap-coins').addEventListener('click', () => {
+          initAudio();
+          AdManager.showRewarded('+150 Altın Paketi', 'Mağaza bonusu için reklam izle!', 4, () => {
+            coins += 150; sfx.coin(); saveProgress(); updateHUD();
+          });
+        });
+      }
+
+      document.querySelectorAll('#shop-main-tabs .region-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeShopTab = tab.dataset.shoptab;
+          document.querySelectorAll('#shop-main-tabs .region-tab').forEach(t => t.classList.toggle('active', t === tab));
+          document.getElementById('themes-filter').style.display = activeShopTab === 'themes' ? 'flex' : 'none';
+          document.getElementById('themes-list').style.display = activeShopTab === 'themes' ? 'flex' : 'none';
+          document.getElementById('boosters-list').style.display = activeShopTab === 'boosters' ? 'flex' : 'none';
+          document.getElementById('iap-list').style.display = activeShopTab === 'iap' ? 'flex' : 'none';
+          if (activeShopTab === 'boosters') renderBoostersList();
+          if (activeShopTab === 'iap') renderIAPList();
+        });
+      });
+
+      function openSettings() {
+        initAudio();
+        resetArmed = false;
+        document.getElementById('set-gfx-btn').textContent = gfxQuality === 'high' ? 'Yüksek' : gfxQuality === 'med' ? 'Orta' : 'Düşük';
+        document.getElementById('set-anim-btn').textContent = animQuality === 'full' ? 'Tam' : animQuality === 'reduced' ? 'Azaltılmış' : 'Kapalı';
+        document.getElementById('set-sound-btn').textContent = muted ? 'Kapalı' : 'Açık';
+        document.getElementById('set-music-btn').textContent = musicMuted ? 'Kapalı' : 'Açık';
+        document.getElementById('set-vib-btn').textContent = hapticEnabled ? 'Açık' : 'Kapalı';
+        document.getElementById('set-reset-btn').textContent = '🗑️ İlerlemeyi Sıfırla';
+        document.getElementById('settings-modal').style.display = 'flex';
+      }
+      document.getElementById('btn-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-home-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        saveProgress(); document.getElementById('settings-modal').style.display = 'none';
+      });
+      document.getElementById('set-gfx-btn').addEventListener('click', () => {
+        gfxQuality = gfxQuality === 'high' ? 'med' : gfxQuality === 'med' ? 'low' : 'high';
+        saveProgress(); resizeCanvases(); openSettings();
+      });
+      document.getElementById('set-anim-btn').addEventListener('click', () => {
+        animQuality = animQuality === 'full' ? 'reduced' : animQuality === 'reduced' ? 'off' : 'full';
+        saveProgress(); openSettings();
+      });
+      document.getElementById('set-sound-btn').addEventListener('click', () => {
+        muted = !muted; saveProgress(); openSettings();
+      });
+      document.getElementById('set-music-btn').addEventListener('click', () => {
+        musicMuted = !musicMuted; saveProgress(); openSettings();
+      });
+      document.getElementById('set-vib-btn').addEventListener('click', () => {
+        hapticEnabled = !hapticEnabled; saveProgress(); openSettings();
+      });
+      document.getElementById('set-reset-btn').addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          document.getElementById('set-reset-btn').textContent = '⚠️ Emin misin? Tekrar Tıkla!';
+          return;
+        }
+        try { localStorage.clear(); } catch (_) {}
+        coins = 120; highScore = 0; maxUnlockedLevel = 1; currentLevelNum = 1; completedLevels = {};
+        unlockedThemes = { cyber: true }; activeThemeId = 'cyber'; adsRemoved = false; trophies = 0; bestCombo = 0; allClears = 0;
+        applyThemeCSS(); updateHUD();
+        document.getElementById('settings-modal').style.display = 'none';
+        showCallout('İLERLEME SIFIRLANDI');
+      });
+
+      document.getElementById('btn-pause').addEventListener('click', () => {
+        initAudio(); document.getElementById('pause-modal').style.display = 'flex';
+      });
+      document.getElementById('btn-pause-resume').addEventListener('click', () => {
+        document.getElementById('pause-modal').style.display = 'none';
+      });
+      document.getElementById('btn-pause-restart').addEventListener('click', () => {
+        document.getElementById('pause-modal').style.display = 'none'; startPuzzle(mode, currentLevelNum);
+      });
+      document.getElementById('btn-pause-home').addEventListener('click', () => {
+        document.getElementById('pause-modal').style.display = 'none'; switchView('home');
+      });
+
+      const streakRewards = [25, 40, 50, 75, 100, 125, 250];
+      function renderStreakModal() {
+        const sg = document.getElementById('streak-grid'), todayStr = new Date().toDateString(), claimedToday = streakLastDate === todayStr;
+        sg.innerHTML = streakRewards.map((rw, idx) => {
+          const isClaimed = idx < streakDay, isToday = idx === streakDay && !claimedToday;
+          return `<div class="streak-day ${isClaimed ? 'claimed' : isToday ? 'today' : ''}"><div style="font-weight:800;">Gün ${idx + 1}</div><div style="color:#fde047;margin-top:2px;">🪙${rw}</div></div>`;
+        }).join('');
+        const cbtn = document.getElementById('btn-claim-streak');
+        cbtn.disabled = claimedToday || streakDay >= 7;
+        cbtn.textContent = claimedToday ? 'BUGÜN ALINDI ✓' : 'GÜNLÜK ÖDÜLÜ AL';
+      }
+      document.getElementById('btn-home-streak').addEventListener('click', () => { initAudio(); renderStreakModal(); document.getElementById('streak-modal').style.display = 'flex'; });
+      document.getElementById('btn-claim-streak').addEventListener('click', () => {
+        initAudio(); const todayStr = new Date().toDateString();
+        if (streakLastDate === todayStr || streakDay >= 7) return;
+        coins += streakRewards[streakDay]; streakDay++; streakLastDate = todayStr;
+        sfx.win(); saveProgress(); updateHUD(); renderStreakModal();
+      });
+      document.getElementById('btn-close-streak').addEventListener('click', () => { document.getElementById('streak-modal').style.display = 'none'; });
+
+      function getLeague(tr) {
+        if (tr >= 3000) return '👑 EFSANE LİG';
+        if (tr >= 1500) return '💎 ELMAS LİG';
+        if (tr >= 700) return '🥇 ALTIN LİG';
+        if (tr >= 250) return '🥈 GÜMÜŞ LİG';
+        return '🥉 BRONZ LİG';
+      }
+      document.getElementById('btn-profile').addEventListener('click', () => {
+        initAudio();
+        document.getElementById('league-badge').textContent = getLeague(trophies);
+        document.getElementById('prof-trophies').textContent = trophies;
+        document.getElementById('prof-combo').textContent = `x${bestCombo}`;
+        document.getElementById('prof-allclear').textContent = allClears;
+        const rivals = [
+          { name: 'TokyoMaster', tr: 3420 }, { name: 'SakuraPro', tr: 1850 },
+          { name: 'NitroDrift', tr: 940 }, { name: 'Sen', tr: trophies, me: true }, { name: 'BlokAvcısı', tr: 310 }
+        ].sort((a, b) => b.tr - a.tr);
+        document.getElementById('league-list').innerHTML = rivals.map((r, i) => `
+          <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;font-size:12.5px;background:${r.me ? 'rgba(56,189,248,0.28)' : 'rgba(255,255,255,0.08)'};border:${r.me ? '1px solid #38bdf8' : 'none'};">
+            <span>#${i + 1} ${r.name}</span><strong>🏆 ${r.tr}</strong>
+          </div>
+        `).join('');
+        document.getElementById('profile-modal').style.display = 'flex';
+      });
+      document.getElementById('btn-close-profile').addEventListener('click', () => { document.getElementById('profile-modal').style.display = 'none'; });
+
+      btnDoubleAd.addEventListener('click', () => {
+        initAudio();
+        AdManager.showRewarded('2x Bölüm Ödülü', 'Kazandığın altını ikiye katla!', 4, () => {
+          coins += lastWinReward; btnDoubleAd.disabled = true; btnDoubleAd.textContent = '2x Ödül Alındı ✓';
+          winCoinsEl.textContent = `+🪙${lastWinReward * 2}`; sfx.coin(); saveProgress(); updateHUD();
+        });
+      });
+
+      btnNextLevel.addEventListener('click', () => {
+        initAudio();
+        if (mode === 'daily') { levelWinModal.style.display = 'none'; switchView('home'); return; }
+        const next = currentLevelNum < TOTAL_LEVELS ? currentLevelNum + 1 : 1;
+        if (!adsRemoved && currentLevelNum > 3 && levelsCompletedSinceAd >= 3) {
+          levelsCompletedSinceAd = 0; AdManager.showInterstitial(() => startPuzzle('adventure', next));
+        } else startPuzzle('adventure', next);
+      });
+
+      document.getElementById('btn-revive-ad').addEventListener('click', () => {
+        initAudio();
+        AdManager.showRewarded('Canlan & Devam Et', 'Tahtanın ortasını temizleyerek oyuna devam et!', 4, () => {
+          clearCenter3x3(); gameOverModal.style.display = 'none'; updateHUD();
+        });
+      });
+      document.getElementById('btn-restart').addEventListener('click', () => { initAudio(); startPuzzle(mode, currentLevelNum); });
+
+      btnUndo.addEventListener('click', () => {
+        initAudio(); if (!undoSnapshot) return;
+        if (boosters.undo > 0) boosters.undo--;
+        else if (coins >= 80) coins -= 80;
+        else return;
+        board = undoSnapshot.board; tray = undoSnapshot.tray; holdSlot = undoSnapshot.holdSlot;
+        score = undoSnapshot.score; linesClearedInLevel = undoSnapshot.linesClearedInLevel;
+        gemsCollectedInLevel = undoSnapshot.gemsCollectedInLevel; combo = undoSnapshot.combo;
+        undoSnapshot = null; sfx.pick(); saveProgress(); updateHUD();
+      });
+
+      btnReroll.addEventListener('click', () => {
+        initAudio();
+        if (boosters.reroll > 0) boosters.reroll--;
+        else if (coins >= 120) coins -= 120;
+        else return;
+        spawnTray(); sfx.pick(); saveProgress(); updateHUD();
+      });
+
+      btnLaser.addEventListener('click', () => {
+        initAudio();
+        let bestR = 0, bestCount = -1;
+        for (let r = 0; r < gridSize; r++) {
+          const cnt = board[r].filter(Boolean).length;
+          if (cnt > bestCount) { bestCount = cnt; bestR = r; }
+        }
+        if (bestCount <= 0) return;
+        if (boosters.laser > 0) boosters.laser--;
+        else if (coins >= 200) coins -= 200;
+        else return;
+        for (let c = 0; c < gridSize; c++) {
+          if (board[bestR][c]) {
+            if (board[bestR][c].gem) gemsCollectedInLevel++;
+            spawnCellParticles(bestR, c, board[bestR][c].color);
+            board[bestR][c] = null;
+          }
+        }
+        linesClearedInLevel++; shakeTime = 9; sfx.clear(2);
+        saveProgress(); updateHUD(); checkLevelGoal();
+      });
+
+      function clearCenter3x3() {
+        const mid = Math.floor(gridSize / 2);
+        for (let r = Math.max(0, mid - 1); r <= Math.min(gridSize - 1, mid + 1); r++) {
+          for (let c = Math.max(0, mid - 1); c <= Math.min(gridSize - 1, mid + 1); c++) {
+            if (board[r][c]) {
+              if (board[r][c].gem) gemsCollectedInLevel++;
+              spawnCellParticles(r, c, board[r][c].color);
+              board[r][c] = null;
+            }
+          }
+        }
+        shakeTime = 10; sfx.clear(2);
+      }
+
+      btnBomb.addEventListener('click', () => {
+        initAudio();
+        if (boosters.bomb > 0) boosters.bomb--;
+        else if (coins >= 250) coins -= 250;
+        else return;
+        clearCenter3x3(); saveProgress(); updateHUD(); checkLevelGoal();
+      });
+
+      function resizeCanvases() {
+        const scale = gfxQuality === 'high' ? Math.min(2, window.devicePixelRatio || 1) : gfxQuality === 'med' ? 1.25 : 1;
+        const pRect = puzzleCanvas.getBoundingClientRect();
+        if (pRect.width > 0 && pRect.height > 0) {
+          puzzleCanvas.width = Math.floor(pRect.width * scale);
+          puzzleCanvas.height = Math.floor(pRect.height * scale);
+        }
+        const bRect = bgCanvas.getBoundingClientRect();
+        if (bRect.width > 0 && bRect.height > 0) {
+          bgCanvas.width = Math.floor(bRect.width);
+          bgCanvas.height = Math.floor(bRect.height);
+        }
+      }
+
+      let lastFrameTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(2.5, Math.max(0.2, (now - lastFrameTime) / 16.667));
+        lastFrameTime = now;
+        for (let i = pendingParticles.length - 1; i >= 0; i--) {
+          pendingParticles[i].delay -= dt;
+          if (pendingParticles[i].delay <= 0) {
+            spawnCellParticles(pendingParticles[i].r, pendingParticles[i].c, pendingParticles[i].color);
+            pendingParticles.splice(i, 1);
+          }
+        }
+        renderBgParticles(dt);
+        if (viewMode === 'puzzle') {
+          const pmEl = document.getElementById('pause-modal');
+          if (mode === 'blitz' && !levelWon && gameOverModal.style.display !== 'flex' && (!pmEl || pmEl.style.display !== 'flex')) {
+            const prevSec = Math.ceil(blitzTimeLeft);
+            blitzTimeLeft = Math.max(0, blitzTimeLeft - (dt / 60));
+            const curSec = Math.ceil(blitzTimeLeft);
+            if (curSec !== prevSec) {
+              levelBadgeEl.textContent = `⚡ BLITZ · ⏱️ ${curSec}s`;
+              levelProgFillEl.style.width = `${Math.min(100, (blitzTimeLeft / 90) * 100)}%`;
+            }
+            if (blitzTimeLeft <= 0) {
+              if (score > blitzBest) blitzBest = score;
+              sfx.gameover();
+              saveProgress(); updateHUD();
+              finalScoreEl.textContent = score;
+              finalHighEl.textContent = blitzBest;
+              gameOverModal.style.display = 'flex';
+            }
+          }
+          renderPuzzle();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      document.addEventListener('deviceready', () => { AdManager.initNative(); }, false);
+      window.onload = () => {
+        loadSave();
+        AdManager.initNative();
+        applyThemeCSS();
+        updateHUD();
+        switchView('splash');
+        resizeCanvases();
+        requestAnimationFrame(loop);
+        if (!isOnboarded && maxUnlockedLevel === 1 && highScore === 0) {
+          const chip = document.getElementById('splash-theme-chip');
+          if (chip) chip.textContent = '🚀 1. Bölüme Hızlı Başlatılıyor...';
+          setTimeout(() => {
+            if (viewMode === 'splash') startPuzzle('adventure', 1);
+          }, 900);
+        }
+      };
+    })();
+  </script>
+  <script src="cordova.js"></script>
+</body>
+</html>
